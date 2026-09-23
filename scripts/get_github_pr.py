@@ -395,65 +395,96 @@ def build_markdown(
             )
     md.blank()
 
-    md.heading(2, "General Comments")
+    md.heading(2, "Conversation (chronological)")
+
     comments: list[dict[str, Any]] = pr.get("comments", {}).get("nodes", [])
-    if not comments:
-        md.paragraph("_None_")
-    else:
-        for comment in comments:
-            md.heading(3, f"{author_name(comment)} — {comment['createdAt']}")
-            comment_body = text(comment.get("body"))
-            if comment_body.strip():
-                md.markdown_block(normalize_comment_headings(comment_body, target_level=6))
-            else:
-                md.paragraph("_Empty_")
-            md.paragraph(f"Source: {comment['url']}")
-            md.blank()
-
-    md.heading(2, "Reviews and Review Threads (chronological)")
-
     reviews: list[dict[str, Any]] = pr.get("reviews", {}).get("nodes", [])
     all_threads: list[dict[str, Any]] = pr.get("reviewThreads", {}).get("nodes", [])
 
-    threads: list[dict[str, Any]] = []
-    for thread in all_threads:
-        if thread.get("isResolved") and not include_resolved:
-            continue
-        if thread.get("isOutdated") and not include_outdated:
-            continue
-        threads.append(thread)
+    threads = [
+        thread
+        for thread in all_threads
+        if (include_resolved or not thread.get("isResolved"))
+        and (include_outdated or not thread.get("isOutdated"))
+    ]
+
+    review_ids = {review["id"] for review in reviews}
 
     def thread_review_id(thread: dict[str, Any]) -> str | None:
-        for c in thread.get("comments", {}).get("nodes", []):
-            review = c.get("pullRequestReview")
-            if isinstance(review, dict) and review.get("id"):
-                return review["id"]
-        return None
+        """Associate a thread with the review that created its first comment."""
+        thread_comments = sorted(
+            thread.get("comments", {}).get("nodes", []),
+            key=lambda comment: str(comment.get("createdAt") or ""),
+        )
+        if not thread_comments:
+            return None
 
-    threads_by_review: dict[str | None, list[dict[str, Any]]] = {}
+        review = thread_comments[0].get("pullRequestReview")
+        review_id = review.get("id") if isinstance(review, dict) else None
+        return review_id if review_id in review_ids else None
+
+    threads_by_review: dict[str, list[dict[str, Any]]] = {}
+    standalone_threads: list[dict[str, Any]] = []
+
     for thread in threads:
-        threads_by_review.setdefault(thread_review_id(thread), []).append(thread)
+        review_id = thread_review_id(thread)
+        if review_id is None:
+            standalone_threads.append(thread)
+        else:
+            threads_by_review.setdefault(review_id, []).append(thread)
 
-    ordered_reviews = sorted(
-        enumerate(reviews),
-        key=lambda item: (node_timestamp(item[1]) or "", item[0]),
-    )
+    for child_threads in threads_by_review.values():
+        child_threads.sort(key=thread_timestamp)
 
-    if not reviews and not threads:
+    # A review and its inline threads form one timeline entry. Threads without
+    # a matching review appear as their own entries alongside general comments.
+    events: list[tuple[str, int, int, str, dict[str, Any]]] = []
+
+    for index, comment in enumerate(comments):
+        events.append(
+            (node_timestamp(comment), 0, index, "comment", comment)
+        )
+
+    for index, review in enumerate(reviews):
+        events.append(
+            (node_timestamp(review), 1, index, "review", review)
+        )
+
+    for index, thread in enumerate(standalone_threads):
+        events.append(
+            (thread_timestamp(thread), 2, index, "thread", thread)
+        )
+
+    if not events:
         md.paragraph("_None_")
-    else:
-        for _order, review in ordered_reviews:
-            render_review(md, review)
-            child_threads = threads_by_review.get(review["id"], [])
-            child_threads.sort(key=lambda t: thread_timestamp(t) or "")
-            for thread in child_threads:
+
+    for _timestamp, _kind_order, _index, kind, item in sorted(
+        events, key=lambda event: event[:3]
+    ):
+        if kind == "comment":
+            md.heading(
+                3,
+                f"Comment by {author_name(item)} — {item['createdAt']}",
+            )
+            comment_body = text(item.get("body"))
+            if comment_body.strip():
+                md.markdown_block(
+                    normalize_comment_headings(comment_body, target_level=6)
+                )
+            else:
+                md.paragraph("_Empty_")
+            md.paragraph(f"Source: {item['url']}")
+            md.blank()
+
+        elif kind == "review":
+            render_review(md, item)
+            for thread in threads_by_review.get(item["id"], []):
                 render_thread(md, 4, thread)
 
-        for thread in threads_by_review.get(None, []):
-            render_thread(md, 3, thread)
+        else:
+            render_thread(md, 3, item)
 
     return md.build()
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(
