@@ -9,6 +9,7 @@
 #PROPERTIE
 #activity##call
 #activity##code
+#activity##doctor
 #activity##meeting
 #activity##meeting##followup
 #activity##online_chat
@@ -59,10 +60,10 @@
 #code##cpp##lib##imgui
 #code##cpp##lib##immer
 #code##cpp##lib##kiwi
+#code##cpp##lib##lager
 #code##cpp##lib##lexy
 #code##cpp##lib##msgpack
 #code##cpp##lib##nlohmann_json
-#code##cpp##lib##lager
 #code##cpp##lib##ogdf
 #code##cpp##lib##perfetto
 #code##cpp##lib##ranges
@@ -190,6 +191,7 @@
 #design##application##trade_off
 #design##application##use_case
 #design##brainstorm##churn
+#design##brainstorm##existing
 #design##brainstorm##takeaway
 #design##constraint##compatibility
 #design##constraint##policy
@@ -287,6 +289,7 @@
 #haoxrg
 #hardware
 #hardware##elgato
+#hardware##g600
 #hardware##gtr9
 #hardware##keyboard
 #hardware##mac
