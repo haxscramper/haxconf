@@ -40,3 +40,7 @@ docker rm (docker ps --filter status=exited -q)
 
 # Docker remove all unused images (not associated with container) that are more than one week old
 docker image prune --all --filter "until=168h"
+
+# zip directory
+zip -r output.zip input
+
