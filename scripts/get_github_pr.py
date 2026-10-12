@@ -22,7 +22,29 @@ from mistletoe import Document
 QUERY: Final[str] = """
 query($owner:String!, $name:String!, $number:Int!) {
   repository(owner:$owner, name:$name) {
-    pullRequest(number:$number) {
+    issueOrPullRequest(number:$number) {
+      __typename
+      ... on Issue {
+        title
+        url
+        number
+        author { login }
+        createdAt
+        body
+        state
+        labels(first: 50) {
+          nodes { name }
+        }
+        comments(first: 100) {
+          nodes {
+            author { login }
+            createdAt
+            body
+            url
+          }
+        }
+      }
+      ... on PullRequest {
       title
       url
       number
@@ -79,14 +101,31 @@ query($owner:String!, $name:String!, $number:Int!) {
           url
         }
       }
+      }
     }
   }
 }
 """
 
+ITEM_URL_RE: Final[re.Pattern[str]] = re.compile(
+    r"^https://github\.com/(?P<owner>[^/]+)/(?P<repo>[^/]+)/(?:pull|issues)/(?P<number>\d+)(?:[/?#].*)?$"
+)
+BARE_ID_RE: Final[re.Pattern[str]] = re.compile(r"^#?(?P<number>\d+)$")
+REPO_RE: Final[re.Pattern[str]] = re.compile(r"^(?P<owner>[^/\s]+)/(?P<repo>[^/\s]+)$")
+
 
 @dataclass(frozen=True)
-class PullRequestRef:
+class RepoRef:
+    owner: str
+    repo: str
+
+    @property
+    def slug(self) -> str:
+        return f"{self.owner}/{self.repo}"
+
+
+@dataclass(frozen=True)
+class ItemRef:
     owner: str
     repo: str
     number: int
@@ -134,42 +173,100 @@ def run(cmd: Sequence[str]) -> str:
     return result.stdout
 
 
-def parse_pr_url(url: str) -> PullRequestRef:
-    match = re.match(
-        r"^https://github\.com/(?P<owner>[^/]+)/(?P<repo>[^/]+)/pull/(?P<number>\d+)(?:/.*)?$",
-        url.strip(),
-    )
+def parse_repo(value: str) -> RepoRef:
+    match = REPO_RE.match(value.strip())
     if not match:
-        raise ValueError(f"Unsupported PR URL: {url}")
-
-    return PullRequestRef(
-        owner=match.group("owner"),
-        repo=match.group("repo"),
-        number=int(match.group("number")),
-    )
+        raise ValueError(f"Expected repository as owner/name, got: {value}")
+    return RepoRef(owner=match.group("owner"), repo=match.group("repo"))
 
 
-def gh_graphql(owner: str, name: str, pr_number: int) -> dict[str, Any]:
+def same_repo(a: RepoRef, b: RepoRef) -> bool:
+    return a.slug.lower() == b.slug.lower()
+
+
+def resolve_repo(repo_arg: str | None, id_args: Sequence[str]) -> RepoRef:
+    """Pick the single repository all ids belong to."""
+    candidates: list[tuple[str, RepoRef]] = []
+    if repo_arg:
+        candidates.append(("--repo", parse_repo(repo_arg)))
+
+    for arg in id_args:
+        match = ITEM_URL_RE.match(arg.strip())
+        if match:
+            candidates.append(
+                (arg, RepoRef(owner=match.group("owner"), repo=match.group("repo")))
+            )
+
+    if not candidates:
+        return parse_repo(
+            run(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"])
+        )
+
+    first_source, first_repo = candidates[0]
+    for source, candidate in candidates[1:]:
+        if not same_repo(first_repo, candidate):
+            raise ValueError(
+                f"All ids must belong to one repository: {first_source} is "
+                f"{first_repo.slug}, but {source} is {candidate.slug}"
+            )
+    return first_repo
+
+
+def parse_item_ref(arg: str, repo: RepoRef) -> ItemRef:
+    """Parse a bare number, '#number' or a PR/issue URL belonging to `repo`."""
+    value = arg.strip()
+
+    bare = BARE_ID_RE.match(value)
+    if bare:
+        return ItemRef(repo.owner, repo.repo, int(bare.group("number")))
+
+    url = ITEM_URL_RE.match(value)
+    if url:
+        url_repo = RepoRef(owner=url.group("owner"), repo=url.group("repo"))
+        if not same_repo(url_repo, repo):
+            raise ValueError(f"{arg} does not belong to {repo.slug}")
+        return ItemRef(repo.owner, repo.repo, int(url.group("number")))
+
+    raise ValueError(f"Unsupported PR/issue id or URL: {arg}")
+
+
+def fetch_item(ref: ItemRef) -> dict[str, Any] | None:
+    """Fetch an issue or PR. The result's `__typename` is 'Issue' or 'PullRequest'."""
     out = run(
         [
             "gh",
             "api",
             "graphql",
             "-F",
-            f"owner={owner}",
+            f"owner={ref.owner}",
             "-F",
-            f"name={name}",
+            f"name={ref.repo}",
             "-F",
-            f"number={pr_number}",
+            f"number={ref.number}",
             "-f",
             f"query={QUERY}",
         ]
     )
-    return json.loads(out)
+    data = json.loads(out)
+    item = data["data"]["repository"]["issueOrPullRequest"]
+    return item if isinstance(item, dict) else None
 
 
-def gh_pr_diff(pr_url: str) -> str:
-    return run(["gh", "pr", "diff", pr_url])
+def gh_pr_diff(ref: ItemRef) -> str:
+    return run(
+        ["gh", "pr", "diff", str(ref.number), "--repo", f"{ref.owner}/{ref.repo}"]
+    )
+
+
+def normalize_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")
+
+
+def auto_file_stem(item: dict[str, Any]) -> str:
+    prefix = "PR" if item["__typename"] == "PullRequest" else "issue"
+    stem = f"{prefix}_{item['number']}"
+    title = normalize_title(text(item.get("title")))
+    return f"{stem}_{title}" if title else stem
 
 
 def text(value: str | None) -> str:
@@ -363,26 +460,75 @@ def render_thread(md: MarkdownBuilder, level: int, thread: dict[str, Any]) -> No
         md.blank()
 
 
-def build_markdown(
+def render_general_comment(md: MarkdownBuilder, comment: dict[str, Any]) -> None:
+    md.heading(
+        3,
+        f"Comment by {author_name(comment)} — {comment['createdAt']}",
+    )
+    comment_body = text(comment.get("body"))
+    if comment_body.strip():
+        md.markdown_block(normalize_comment_headings(comment_body, target_level=6))
+    else:
+        md.paragraph("_Empty_")
+    md.paragraph(f"Source: {comment['url']}")
+    md.blank()
+
+
+def render_item_header(md: MarkdownBuilder, label: str, item: dict[str, Any]) -> None:
+    md.heading(1, f"{label} #{item['number']}: {item['title']}")
+    md.bullet(f"URL: {item['url']}")
+    md.bullet(f"Author: {author_name(item)}")
+    md.bullet(f"Created: {item['createdAt']}")
+
+
+def render_description(md: MarkdownBuilder, item: dict[str, Any]) -> None:
+    md.heading(2, "Description")
+    body = text(item.get("body"))
+    if body.strip():
+        md.markdown_block(body)
+    else:
+        md.paragraph("_No description_")
+    md.blank()
+
+
+def build_issue_markdown(issue: dict[str, Any]) -> str:
+    md = MarkdownBuilder()
+
+    render_item_header(md, "Issue", issue)
+    if issue.get("state"):
+        md.bullet(f"State: {issue['state']}")
+    labels = [
+        str(label["name"])
+        for label in (issue.get("labels") or {}).get("nodes", [])
+        if label.get("name")
+    ]
+    if labels:
+        md.bullet("Labels: " + ", ".join(f"`{label}`" for label in labels))
+    md.blank()
+
+    render_description(md, issue)
+
+    md.heading(2, "Conversation (chronological)")
+    comments: list[dict[str, Any]] = issue.get("comments", {}).get("nodes", [])
+    if not comments:
+        md.paragraph("_None_")
+    for comment in sorted(comments, key=node_timestamp):
+        render_general_comment(md, comment)
+
+    return md.build()
+
+
+def build_pr_markdown(
     pr: dict[str, Any],
     include_resolved: bool = True,
     include_outdated: bool = True,
 ) -> str:
     md = MarkdownBuilder()
 
-    md.heading(1, f"PR #{pr['number']}: {pr['title']}")
-    md.bullet(f"URL: {pr['url']}")
-    md.bullet(f"Author: {author_name(pr)}")
-    md.bullet(f"Created: {pr['createdAt']}")
+    render_item_header(md, "PR", pr)
     md.blank()
 
-    md.heading(2, "Description")
-    body = text(pr.get("body"))
-    if body.strip():
-        md.markdown_block(body)
-    else:
-        md.paragraph("_No description_")
-    md.blank()
+    render_description(md, pr)
 
     md.heading(2, "Changed Files")
     files: list[dict[str, Any]] = pr.get("files", {}).get("nodes", [])
@@ -462,19 +608,7 @@ def build_markdown(
         events, key=lambda event: event[:3]
     ):
         if kind == "comment":
-            md.heading(
-                3,
-                f"Comment by {author_name(item)} — {item['createdAt']}",
-            )
-            comment_body = text(item.get("body"))
-            if comment_body.strip():
-                md.markdown_block(
-                    normalize_comment_headings(comment_body, target_level=6)
-                )
-            else:
-                md.paragraph("_Empty_")
-            md.paragraph(f"Source: {item['url']}")
-            md.blank()
+            render_general_comment(md, item)
 
         elif kind == "review":
             render_review(md, item)
@@ -488,18 +622,43 @@ def build_markdown(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Export a GitHub PR discussion to Markdown.",
+        description=(
+            "Export GitHub pull requests and issues of one repository to Markdown."
+        ),
     )
     parser.add_argument(
-        "pr_url",
-        help="Full GitHub pull request URL",
+        "ids",
+        nargs="+",
+        metavar="ID_OR_URL",
+        help=(
+            "PR/issue numbers (123 or #123) and/or full PR/issue URLs; "
+            "PRs and issues may be mixed"
+        ),
+    )
+    parser.add_argument(
+        "--repo",
+        metavar="OWNER/NAME",
+        default=None,
+        help=(
+            "Repository for bare numbers. Defaults to the repository of the given "
+            "URLs, or of the current directory (via `gh repo view`)."
+        ),
+    )
+    parser.add_argument(
+        "--diff",
+        action="store_true",
+        help="Also save the diff of each PR next to its Markdown file (.diff).",
     )
     parser.add_argument(
         "-o",
         "--output",
         type=Path,
         default=None,
-        help="Output file path",
+        help=(
+            "Output file path for a single item, or output directory for several "
+            "items. If omitted, files are named PR_<id>_<title>.md / "
+            "issue_<id>_<title>.md in the current directory."
+        ),
     )
     parser.add_argument(
         "--resolved",
@@ -519,27 +678,69 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        ref = parse_pr_url(args.pr_url)
-        data = gh_graphql(ref.owner, ref.repo, ref.number)
-        pr: dict[str, Any] = data["data"]["repository"]["pullRequest"]
+        repo = resolve_repo(args.repo, args.ids)
+        refs: list[ItemRef] = []
+        for arg in args.ids:
+            ref = parse_item_ref(arg, repo)
+            if ref not in refs:
+                refs.append(ref)
     except subprocess.CalledProcessError as exc:
         print(exc.stderr, file=sys.stderr)
         sys.exit(exc.returncode)
-    except Exception as exc:
+    except ValueError as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(1)
 
-    output_path = args.output or Path(
-        f"{ref.owner}-{ref.repo}-pr-{ref.number}-discussion.md"
-    )
+    # A single item with -o that is not an existing directory is a file path.
+    explicit_file: Path | None = None
+    output_dir = Path.cwd()
+    if args.output is not None:
+        if len(refs) == 1 and not args.output.is_dir():
+            explicit_file = args.output
+        else:
+            output_dir = args.output
 
-    markdown = build_markdown(
-        pr,
-        include_resolved=args.resolved,
-        include_outdated=args.outdated,
-    )
-    output_path.write_text(markdown, encoding="utf-8")
-    print(f"Wrote {output_path}")
+    failed = False
+    for ref in refs:
+        label = f"{repo.slug}#{ref.number}"
+        try:
+            item = fetch_item(ref)
+            if item is None:
+                raise ValueError(f"{label}: no issue or pull request found")
+
+            is_pr = item["__typename"] == "PullRequest"
+            if is_pr:
+                markdown = build_pr_markdown(
+                    item,
+                    include_resolved=args.resolved,
+                    include_outdated=args.outdated,
+                )
+            else:
+                markdown = build_issue_markdown(item)
+
+            if explicit_file is not None:
+                output_path = explicit_file
+            else:
+                output_dir.mkdir(parents=True, exist_ok=True)
+                output_path = output_dir / f"{auto_file_stem(item)}.md"
+
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(markdown, encoding="utf-8")
+            print(f"Wrote {output_path}")
+
+            if args.diff and is_pr:
+                diff_path = output_path.with_suffix(".diff")
+                diff_path.write_text(gh_pr_diff(ref), encoding="utf-8")
+                print(f"Wrote {diff_path}")
+        except subprocess.CalledProcessError as exc:
+            print(f"{label}: {exc.stderr}", file=sys.stderr)
+            failed = True
+        except Exception as exc:
+            print(str(exc), file=sys.stderr)
+            failed = True
+
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
