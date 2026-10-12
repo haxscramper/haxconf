@@ -23,15 +23,16 @@ end
 
 set -xg LD_LIBRARY_PATH /usr/local/lib/
 
-alias navi="navi --dir ~/.config/navi-main"
-alias naviadd="nvim (find $HAX_CONFIG_DIR/navi | fzf)"
+navi widget fish | source
+# alias navi="navi --dir ~/.config/navi-main"
+# alias naviadd="nvim (find $HAX_CONFIG_DIR/navi | fzf)"
 
 ##= Common utilities
 alias ls="exa --sort type"
 alias lsl="exa --long --header --git --sort type"
 alias lsa="exa --all --long --header --git --sort type|| exa --long --header --sort type"
 alias lst="exa --tree"
-alias lsta="exa --tree --long --header --sort type --git --all"
+alias lsta="exa --tree --long --header --sort type --git --all --git-ignore"
 alias lstl="exa --tree --sort type --git --all"
 
 alias :q="clear"
