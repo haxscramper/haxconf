@@ -170,6 +170,7 @@ You can insert or kill the name of the selected font."
 (load! "lang-drawio.el")
 (load! "lang-inkscape.el")
 (load! "lang-snippets.el")
+(load! "souffle-ts-mode.el")
 
 (setq major-mode-remap-alist
       '((c-mode . c-ts-mode)
@@ -415,6 +416,12 @@ more nitpickery about stuff I write in my configuration files."
 
 (after! telega
   (add-hook 'telega-chat-mode-hook 'hax/telega-mode-hook))
+
+(after! treesit
+  (add-to-list 'treesit-language-source-alist
+               '(souffle
+                 "https://github.com/langston-barrett/tree-sitter-souffle")))
+
 
 (set-formatter! 'html-tidy
   '("xmllint" "--pretty" "2" "-")
