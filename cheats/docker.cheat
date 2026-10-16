@@ -28,9 +28,9 @@ docker network ls
 docker ps
 
 # Delete all running and stopped containers
-docker rm -f $(docker ps -aq)
+docker rm --force (docker ps --all --quiet)
 
-# Create a new bash process inside the container and connect it to the terminal
+# attach container, open container
 docker exec -it <container_id> bash
 
 # Print the last lines of a container’s logs
