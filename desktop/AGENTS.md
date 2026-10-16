@@ -7,11 +7,15 @@ General rules for any type of the code
 - NEVER use prefix/postfix notation for variable and member names (like `m_field`, `_field` or `field_` over regular `field`). 
 - Always use comparison operators going in the same direction, `<` and `<=`, never use `>` and `>=` compare operators
 - If there is no acceptable answer to the request, indicate this. 
-- NEVER use `child`, `children` names as a part or as a full name -- use `nested` instead. 
+- NEVER use `child`, `children` names as a part or as a full name -- use `nested` instead. Do not use `provenance`, `bail`. 
 - Don't ask to provide import paths for the functions or types I've mentioned, I will add import paths myself. 
 - When raising errors, always construct informative error message instead of generic "error happeend, but the application won't tell you what was wrong"
   - example: `if len(set(names)) != len(names):` -- if the names are mismatched, don't just raise "names are mismatched", *find which name is the duplicate and provide user with this information*
   - example: `if name not in some_dict:` -- if the element is missing, don't raise generic "key is missing", actually *tell which key is missing, so the user would not have to do the same manual work*
+  - in general, the error message should provide the "what", "where" and "why" answers -- providing only a part of this is not enough for the user to quickly figure out how to fix the issue. 
+    - The "why" part is omitted most frequently, instead of "item is wrong", the message should provide "item is wrong, because ..." and then list the reason. 
+    - Additionally, the reason should provide information about the context, not simply "item is not in the list", but rather "item is not in the list, expected items ... got ..." -- within reason. Formatting a 10k dict into exception is pointless, but at the same time, if there is a hardcoded list of approved values, it should be provided a part of error diagnostics. 
+- canonical extension for the YAML files is `.yaml`, unless this is strictly required by tools (e.g. `conanws.yml` is the only accepted), use the canonical extension. 
 
 # graphviz generation rules
 wh
@@ -39,6 +43,7 @@ Use double quotes for strings, use type annotations. Use pathlib library for wor
 - Use type annotations. Use `beartype` for the function and class annotations and typing. 
   - Import `beartype.typing` instead of `typing` for type names. 
   - Use `from beartype.typing import <Type1>, <Type2>` -- do not alias the beartype typing import
+  - `pydantic.JsonValue` is not a valid type, do not use `@beartype` annotations on the functions accepting/returning the `pydantic.JsonValue`
 - Provide full implementation of the requested logic, do not skip logic with "todo" comments. 
 - When writing multiple files, don't make all functions and every type in every file public, consider what must be marked as private or not. 
 - When printing logs from the script, use logging module instead of `print()`
@@ -66,9 +71,12 @@ Use double quotes for strings, use type annotations. Use pathlib library for wor
 - `Any` method is `.pack`, not `.Pack`. The method returns a packed instance, it does not mutate the value in-place. The correct usage is `Any.pack(message)`
 - use `betterproto2`, not legacy `betterproto` version
 - the library does not have built-in `Any` types, the code is generated in `<main gen dir>.google.protobuf`
+  - same applies to the other google types, `Struct` etc. come from `.google.protobuf`
 - Betterproto updates the type names to the `PascalCase`, including the abbreviations like `VertexIDVec -> VertexIdVec`. 
   - field names to snake case
   - message and enum names to pascal case
+  - The names are not normalized to the `UPPERCASE_SNAKE` if they are already in the pascal case
+  - The enum prefix is dropped from the enum name: `enum TemplateParamKind { TEMPLATE_PARAM_KIND_TYPE = 0; }` -> `TemplateParamKind.TYPE` in python.
 - `ParseFromString`, `from_json` don't mutate values in-place, they return a new instance of the object. The correct approach is to `value = ProtoType.ParseFromString()`
 
 # C++ code style rules
