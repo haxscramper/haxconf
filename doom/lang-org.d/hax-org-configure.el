@@ -47,6 +47,7 @@
       ("ast" "AST")
       ("teh" "the")
       ("im" "I'm")
+      ("ont" "on t")
       ("ambig" "ambiguous")
       ("assesment" "assessment")
       ("i" "I")))

@@ -347,8 +347,8 @@ A non-empty line is defined as a line containing at least one non-whitespace cha
         (insert "\n"))
       (insert entry "\n  - ")
       (save-buffer)
-      (evil-insert 0))
-    (pop-to-buffer org-buffer)))
+      (dolist (window (get-buffer-window-list org-buffer nil t))
+        (set-window-point window (point))))))
 
 (defun hax/copy-context-log-entry ()
   "Copy the formatted current context to the kill ring."
