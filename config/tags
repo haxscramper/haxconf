@@ -75,6 +75,7 @@
 #code##cpp##memory
 #code##cpp##templates
 #code##cpp##threading
+#code##cpp##tool
 #code##cpp##tool##clang
 #code##cpp##tool##clang_format
 #code##cpp##tool##codechecker
