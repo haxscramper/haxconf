@@ -65,3 +65,7 @@ git push --force <remote> <branch>
 
 $ remote: git remote
 $ local_branch: git branch -a | sd "\*" ""
+
+# reword the commit
+git -c core.hooksPath=/dev/null rebase -i "<target_commit>^"
+

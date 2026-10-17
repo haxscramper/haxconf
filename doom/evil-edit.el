@@ -23,8 +23,8 @@
   (delete-region beg end))
 
 (evil-define-operator evil-delete-line-without-register (beg end type _ yank-handler)
-    (interactive "<R><y>")
-    (delete-region beg end))
+  (interactive "<R><y>")
+  (delete-region beg end))
 
 ;; TODO Alow push deleted text to delete stack
 (evil-define-operator evil-change-without-register (beg end type _ yank-handler)
@@ -44,7 +44,7 @@
   (interactive "P<x>")
   (if (evil-visual-state-p)
       (evil-visual-paste-without-register count register)
-      (evil-paste-after count register yank-handler)))
+    (evil-paste-after count register yank-handler)))
 
 (evil-define-command evil-paste-before-without-register (count &optional register yank-handler)
   "evil paste before without yanking"
@@ -52,7 +52,7 @@
   (interactive "P<x>")
   (if (evil-visual-state-p)
       (evil-visual-paste-without-register count register)
-      (evil-paste-before count register yank-handler)))
+    (evil-paste-before count register yank-handler)))
 
 (evil-define-command evil-visual-paste-without-register (count &optional register)
   "Paste over Visual selection."
@@ -81,7 +81,7 @@
                      (/= (char-before (point-max)) ?\n))
             (setq paste-eob t))
           (evil-delete-without-register evil-visual-beginning evil-visual-end
-                       (evil-visual-type))
+                                        (evil-visual-type))
           (when (and (eq yank-handler #'evil-yank-line-handler)
                      (not (eq (evil-visual-type) 'line))
                      (not (= evil-visual-end (point-max))))
@@ -180,6 +180,16 @@ occurrence of symbol"
  :nv "C-f" #'avy-goto-char-2
  )
 
+(after! evil-org
+  (evil-define-operator hax/evil-org-delete-without-register
+    (beg end &optional type register yank-handler)
+    "Delete without yanking, preserving Org-specific adjustments."
+    (interactive "<R><y>")
+    (evil-org-delete beg end type ?_ yank-handler))
+
+  (map! :map evil-org-mode-map
+        :n "d" #'hax/evil-org-delete-without-register))
+
 (map!
  :after evil-snipe
  :map evil-snipe-parent-transient-map
@@ -249,27 +259,27 @@ either be 1, -1 or nil. Nil defaults to 1 (below)"
 
 (after! evil-mc
   (dolist
-    ;; Configure multicursor editor to use proper keybindings. Taken from
-    ;; https://github.com/gilbertw1/bmacs/blob/master/bmacs.org#evil-mc
-    (commands '(
-      (evil-change-without-register
-       . ((:default . evil-mc-execute-default-evil-change)))
-      (evil-change-line-without-register
-       . ((:default . evil-mc-execute-default-evil-change-line)))
-      (evil-delete-without-register
-       . ((:default . evil-mc-execute-default-evil-delete)))
-      (evil-delete-without-register-if-whitespace
-       . ((:default . evil-mc-execute-default-evil-delete)))
-      (evil-delete-char-without-register
-       . ((:default . evil-mc-execute-default-evil-delete)))
-      (evil-delete-backward-char-without-register
-       . ((:default . evil-mc-execute-default-evil-delete)))
-      (evil-delete-line-without-register
-       . ((:default . evil-mc-execute-default-evil-delete)))
-      (evil-paste-after-without-register
-       . ((:default . evil-mc-execute-default-evil-paste)))
-      (evil-paste-before-without-register
-       . ((:default . evil-mc-execute-default-evil-paste)))))
+      ;; Configure multicursor editor to use proper keybindings. Taken from
+      ;; https://github.com/gilbertw1/bmacs/blob/master/bmacs.org#evil-mc
+      (commands '(
+                  (evil-change-without-register
+                   . ((:default . evil-mc-execute-default-evil-change)))
+                  (evil-change-line-without-register
+                   . ((:default . evil-mc-execute-default-evil-change-line)))
+                  (evil-delete-without-register
+                   . ((:default . evil-mc-execute-default-evil-delete)))
+                  (evil-delete-without-register-if-whitespace
+                   . ((:default . evil-mc-execute-default-evil-delete)))
+                  (evil-delete-char-without-register
+                   . ((:default . evil-mc-execute-default-evil-delete)))
+                  (evil-delete-backward-char-without-register
+                   . ((:default . evil-mc-execute-default-evil-delete)))
+                  (evil-delete-line-without-register
+                   . ((:default . evil-mc-execute-default-evil-delete)))
+                  (evil-paste-after-without-register
+                   . ((:default . evil-mc-execute-default-evil-paste)))
+                  (evil-paste-before-without-register
+                   . ((:default . evil-mc-execute-default-evil-paste)))))
     (push commands evil-mc-custom-known-commands)))
 
 (map!

@@ -250,10 +250,11 @@ Strips standard modes (-mode) and Doom's Tree-sitter modes (-ts-mode)."
 
 (defun hax/goto-end-of-last-non-empty-line ()
   "Move point to the end of the last non-empty line in the buffer.
-A non-empty line is defined as a line containing at least one non-whitespace character."
+A non-empty line contains at least one non-whitespace character."
   (interactive)
   (goto-char (point-max))
-  (when (re-search-backward "\\S-" nil t) (end-of-line)))
+  (when (re-search-backward "\\S-" nil t)
+    (end-of-line)))
 
 (defun hax/--context-log-data ()
   "Collect the current source context and its metadata."
@@ -316,7 +317,7 @@ A non-empty line is defined as a line containing at least one non-whitespace cha
           :timestamp timestamp)))
 
 (defun hax/--format-context-log-entry (context)
-  "Format CONTEXT as an Org log entry."
+  "Format CONTEXT as an Org source log entry."
   (let ((text (plist-get context :text))
         (multiline (plist-get context :multiline))
         (lang (plist-get context :language))
@@ -327,13 +328,26 @@ A non-empty line is defined as a line containing at least one non-whitespace cha
     (if multiline
         (format
          "- %s\n  #+caption: =%s:%s= at ~%s~\n  #+begin_src %s\n%s\n  #+end_src"
-         timestamp fname fline sha lang text)
+         timestamp fname fline sha lang
+         (replace-regexp-in-string "^" "  " text))
       (format
        "- %s src_%s{%s} in =%s:%s= at ~%s~"
        timestamp lang text fname fline sha))))
 
+(defun hax/--format-re-log-entry (context)
+  "Format CONTEXT as an Org reply log entry."
+  (let ((text (plist-get context :text))
+        (multiline (plist-get context :multiline))
+        (timestamp (plist-get context :timestamp)))
+    (if multiline
+        (format
+         "- %s RE:\n  #+begin_quote\n%s\n  #+end_quote"
+         timestamp
+         (replace-regexp-in-string "^" "  " text))
+      (format "- %s RE: \"%s\"" timestamp text))))
+
 (defun hax/--append-context-to-scratch (entry)
-  "Append formatted context ENTRY to the scratch Org file."
+  "Append formatted ENTRY and an empty child item to the scratch Org file."
   (let* ((state-dir (expand-file-name "~/.local/state/hax/"))
          (org-file (expand-file-name "scratch.org" state-dir))
          (org-buffer
@@ -347,8 +361,8 @@ A non-empty line is defined as a line containing at least one non-whitespace cha
         (insert "\n"))
       (insert entry "\n  - ")
       (save-buffer)
-      (evil-insert 0))
-    (pop-to-buffer org-buffer)))
+      (dolist (window (get-buffer-window-list org-buffer nil t))
+        (set-window-point window (point))))))
 
 (defun hax/copy-context-log-entry ()
   "Copy the formatted current context to the kill ring."
@@ -362,4 +376,13 @@ A non-empty line is defined as a line containing at least one non-whitespace cha
   (interactive)
   (hax/--append-context-to-scratch
    (hax/--format-context-log-entry
+    (hax/--context-log-data))))
+
+(defun hax/log-re-to-scratch ()
+  "Append a reply to the selected text or current line to the scratch Org file.
+Quote single-line text in double quotes and multiline text in a quote block.
+Place point after the empty child item's marker in any window showing the file."
+  (interactive)
+  (hax/--append-context-to-scratch
+   (hax/--format-re-log-entry
     (hax/--context-log-data))))

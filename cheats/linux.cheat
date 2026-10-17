@@ -46,3 +46,14 @@ zip -r output.zip input
 
 # Save current directory listing as a files.csv
 e:ls -1p | grep -v '/$' | mlr --ocsv --quote-all filter '$["1"] != "files.csv"' then put '$["1"] = ENV["PWD"] . "/" . $["1"]' then rename '1,path' > files.csv
+
+# list directory content
+{ exa --tree --git-ignore <target> ; fd --type file . <target> | xargs bat --style=header --paging=never --decorations=always } | xclip -sel cli
+
+$ target: fd --type directory
+
+# find similar image in the directory
+try { czkawka_cli image -d (pwd) -f /tmp/result.txt --similarity-preset Medium } catch _ { } ; cat /tmp/result.txt ; e:rm /tmp/result.txt 
+
+# download video
+yt-dlp -f 'bv[height<=1280][fps<=31]+ba/b[height<=1280][fps<=31]' --merge-output-format mp4 --remux-video mp4 --sponsorblock-remove sponsor --embed-chapters '<target>'

@@ -286,6 +286,7 @@ Works in all contexts including minibuffer and prompts."
 
   ;; Ivy (if you use it)
   (with-eval-after-load 'ivy
+    (define-key ivy-minibuffer-map (kbd "<escape>") #'minibuffer-keyboard-quit)
     (define-key ivy-minibuffer-map (kbd "DEL") #'hax/delete-backward-char-no-kill)
     (define-key ivy-minibuffer-map (kbd "<backspace>") #'hax/delete-backward-char-no-kill)
     (define-key ivy-minibuffer-map (kbd "M-DEL") #'hax/backward-delete-word-no-kill))

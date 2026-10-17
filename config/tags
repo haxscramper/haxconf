@@ -69,6 +69,7 @@
 #code##cpp##lib##ogdf
 #code##cpp##lib##perfetto
 #code##cpp##lib##ranges
+#code##cpp##lib##souffle
 #code##cpp##lib##tbb
 #code##cpp##lib##tracy
 #code##cpp##lib##yoga
@@ -144,6 +145,7 @@
 #code##python##lib##sqlalchemy
 #code##python##lib##streamlit
 #code##python##lib##zeromq
+#code##python##tool##hatch
 #code##python##tool##pyenv
 #code##python##tool##sphinx
 #code##python##tool##uv
@@ -294,6 +296,7 @@
 #hardware
 #hardware##elgato
 #hardware##g600
+#hardware##g850
 #hardware##gtr9
 #hardware##keyboard
 #hardware##mac
@@ -497,6 +500,7 @@
 #project##hstd##hstd_cpp_diagram_lib
 #project##hstd##hstd_cpp_lib
 #project##hstd##hstd_cpp_text_layout
+#project##hstd##hstd_unidata
 #project##htsparse
 #project##index
 #project##keyboard
@@ -602,6 +606,7 @@
 #software##dbus
 #software##deepwiki
 #software##docker
+#software##dolphin
 #software##doxygen
 #software##drawio
 #software##elvish
@@ -681,6 +686,7 @@
 #software##spoofax
 #software##sqlserver
 #software##stablediffusion
+#software##stablediffusion##krea2
 #software##systemd
 #software##tabby
 #software##taskfile

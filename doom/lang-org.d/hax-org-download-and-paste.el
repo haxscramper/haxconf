@@ -39,35 +39,42 @@
     (setq org-download-method 'directory)
     (setq org-download-heading-lvl nil)))
 
+
+
 (defun hax/org-paste-clipboard (&optional default-name to-monochrome-image)
   (interactive "P")
   (require 'org-download)
-  (let ((file
-         (if default-name
-             (read-string
-              (format "Filename [%s]: " org-download-screenshot-basename)
-              nil nil org-download-screenshot-basename)
-
-           default-name))
-        (out (s-split
-              "\n"
-              (with-output-to-string
-                (call-process
-                 "xclip" nil standard-output nil
-                 "-o" "-selection" "cli" "-t" "TARGETS")))))
+  (let* ((file
+          (when default-name
+            (read-string
+             (format "Filename [%s]: " org-download-screenshot-basename)
+             nil nil org-download-screenshot-basename)))
+         (targets
+          (s-split
+           "\n"
+           (with-output-to-string
+             (call-process
+              "xclip" nil standard-output nil
+              "-o" "-selection" "clipboard" "-t" "TARGETS"))))
+         (image-target
+          (or (and (member "image/png" targets) "image/png")
+              (--first (s-starts-with? "image/" it) targets))))
     ;; If clipboard does not contain image use regular pasting logic,
     ;; otherwise insert image. Mapybe `p' should work differently in
     ;; org-mode instead, but I'm not sure about that.
-    (if (--any? (s-starts-with? "image/" it) out)
-        (progn
-          ;; (when to-monochrome-image
-          ;;   (shell-command-to-string
-          ;;    "xclip -selection clipboard -t image/png -o > /tmp/org-down-colored.png")
-          ;;   (shell-command-to-string
-          ;;    "convert /tmp/org-down-colored.png -monochrome /tmp/monochrome.png")
-          ;;   (shell-command-to-string
-          ;;    "xclip -sel cli -t image/png -i /tmp/monochrome.png")
-          ;;   )
-          (org-download-clipboard file)
-          )
+    (if image-target
+        (let* ((org-download-screenshot-file
+                (make-temp-file "org-download-" nil ".jpg"))
+               (org-download-screenshot-method
+                (format
+                 (concat
+                  "xclip -selection clipboard -t %s -o"
+                  " | magick - -background white -alpha remove -alpha off"
+                  " %s -quality 95 jpg:%%s")
+                 (shell-quote-argument image-target)
+                 (if to-monochrome-image "-monochrome" ""))))
+          (unwind-protect
+              (org-download-screenshot file)
+            (when (file-exists-p org-download-screenshot-file)
+              (delete-file org-download-screenshot-file))))
       (evil-paste-after-without-register 1))))

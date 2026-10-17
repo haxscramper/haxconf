@@ -47,6 +47,8 @@
       ("ast" "AST")
       ("teh" "the")
       ("im" "I'm")
+      ("ont" "on t")
+      ("tot" "to t")
       ("ambig" "ambiguous")
       ("assesment" "assessment")
       ("i" "I")))
@@ -365,6 +367,10 @@
     (let ((language (car (org-babel-get-src-block-info 'light))))
       (when (member language '("inkscape" "drawio"))
         (org-fold-hide-block-toggle 'on))))
+
+(require 'souffle-ts-mode)
+(add-to-list 'org-src-lang-modes '("souffle" . souffle-ts))
+(setq org-src-fontify-natively t)
   )
 
 

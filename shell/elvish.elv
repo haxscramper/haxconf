@@ -571,16 +571,14 @@ set edit:after-command = [
     terminal-name "/"(basename (pwd))
   }
   {|map|
+    var junk-commands = ['cd' 'ls' 'mv' 'cp' 'z' 'xdg-open' 'stat' 'file']
+    var junk-pattern = '^\s*('(str:join '|' $junk-commands)')(\s|$)'
     var result = [
-      &started-at=$last-command-date
-      &ended-in=(pwd)
-      &started-in=$last-command-dir
-      &duration=$map[duration]
-      &src=$map[src]
-      &error=$map[error]
+      &command=$map[src][code]
+      &count=1
     ]
-    if (< (count $map[src][code]) 1000000) {
-      put $result | to-json >> ~/.cache/elvish_exec_logs.json
+    if (and (< (count $result[command]) 1000000) (not (str:contains $result[command] 'command_list.jsonl')) (not (re:match $junk-pattern $result[command]))) {
+      put $result | to-json >> ~/defaultdirs/notes/personal/automatic_export/command_list.jsonl
     }
   }
 ]
@@ -640,5 +638,31 @@ fn watch-and-execute {|callback|
         )
 
         try { $callback $changed-file } catch e { echo $e }
+    }
+}
+
+fn auto-loop {|@callback|
+  while $true {
+    try {
+      fd | entr -rcd $@callback
+      sleep 0.1
+    } catch _ {
+    }
+  }
+}
+
+fn commit-retry {|@args|
+    var staged = (git diff --cached --name-only -z | slurp)
+
+    for attempt [(range 4)] {
+        try {
+            git commit $@args
+            break
+        } catch err {
+            if (== $attempt 3) {
+                throw $err
+            }
+            printf '%s' $staged | git add --pathspec-from-file=- --pathspec-file-nul
+        }
     }
 }
