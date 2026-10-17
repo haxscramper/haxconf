@@ -51,3 +51,6 @@ $ target: fd --type directory
 
 # find similar image in the directory
 try { czkawka_cli image -d (pwd) -f /tmp/result.txt --similarity-preset Medium } catch _ { } ; cat /tmp/result.txt ; e:rm /tmp/result.txt 
+
+# download video
+yt-dlp -f 'bv[height<=1280][fps<=31]+ba/b[height<=1280][fps<=31]' --merge-output-format mp4 --remux-video mp4 --sponsorblock-remove sponsor --embed-chapters '<target>'
