@@ -171,6 +171,7 @@ You can insert or kill the name of the selected font."
 (load! "lang-inkscape.el")
 (load! "lang-snippets.el")
 (load! "souffle-ts-mode.el")
+(load! "ob-souffle.el")
 
 (setq major-mode-remap-alist
       '((c-mode . c-ts-mode)
