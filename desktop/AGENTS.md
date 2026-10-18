@@ -52,7 +52,7 @@ Use double quotes for strings, use type annotations. Use pathlib library for wor
 - Do not implicitly ignore errors and exceptions in the code. Unless specified as an edge case to handle, do not focus on defensive coding. If the logic is broken I want to see it fail explicitly instead of silently ignore the errors.   
 - use `match .. case` statements instead of repetitive ifs -- including dispatching on the value type. 
   - syntax for matching value type is `case <type>():`
-- Assume python 3.12 and above
+- Assume python 3.12 and above, use modern generic type syntax
 - When writing visualization scripts never use `.show()` for any of the libraries, always save the result to the file. 
 - use pytest for tests
 - Prefer strictly typed data over the free-form values like strings, i.e.
