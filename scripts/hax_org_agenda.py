@@ -560,6 +560,55 @@ def format_entry(entry: AgendaEntry, widths: ColumnWidths, now: datetime) -> str
     return result
 
 
+def agenda_sort_key(
+    entry: AgendaEntry,
+    now: datetime,
+) -> tuple[int, int, int, int, float]:
+    priority_rank = {  # type: ignore
+        "X": 1,
+        "S": 2,
+        "A": 3,
+        "B": 4,
+        "C": 5,
+        "D": 6,
+        "E": 7,
+        "F": 8,
+    }.get(entry.subtree_priority, 9)
+
+    match entry.todo_state:
+        case "WIP":
+            todo_rank = 0
+        case "TODO":
+            todo_rank = 1
+        case "NEXT":
+            todo_rank = 2
+        case "PAUSED":
+            todo_rank = 4
+        case _:
+            todo_rank = 3
+
+    due = entry.effective_scheduled()
+    if due is not None:
+        due_ts = due.astimezone(now.tzinfo).timestamp()
+        if entry.is_due_today_or_overdue(now):
+            return (
+                priority_rank,
+                todo_rank,
+                0,
+                entry.normalized_effort_int(),
+                due_ts,
+            )
+
+    reference_ts = entry.sort_reference_time().astimezone(now.tzinfo).timestamp()
+    return (
+        priority_rank,
+        todo_rank,
+        1,
+        entry.normalized_effort_int(),
+        -reference_ts,
+    )
+
+
 def build_display_items(groups: list[AgendaGroup]) -> list[DisplayItem]:
     now = datetime.now().astimezone()
     widths = infer_widths(groups, now)
@@ -600,51 +649,10 @@ def build_display_items(groups: list[AgendaGroup]) -> list[DisplayItem]:
 
         filter_list = [it for it in group.entries if is_ok(it)]
 
-        def sort_key(entry: AgendaEntry) -> tuple[int, int, int, int, float]:
-            match entry.subtree_priority:
-                case "X":
-                    priority_rank = 0
-                case "S":
-                    priority_rank = 1
-                case _:
-                    priority_rank = 2
-
-            match entry.todo_state:
-                case "WIP":
-                    todo_rank = 0
-                case "TODO":
-                    todo_rank = 1
-                case "NEXT":
-                    todo_rank = 2
-                case "PAUSED":
-                    todo_rank = 4
-                case _:
-                    todo_rank = 3
-
-            due = entry.effective_scheduled()
-            if due is not None:
-                due_ts = due.astimezone(now.tzinfo).timestamp()
-                if entry.is_due_today_or_overdue(now):
-                    return (
-                        priority_rank,
-                        todo_rank,
-                        0,
-                        entry.normalized_effort_int(),
-                        due_ts,
-                    )
-
-            reference_ts = (
-                entry.sort_reference_time().astimezone(now.tzinfo).timestamp()
-            )
-            return (
-                priority_rank,
-                todo_rank,
-                1,
-                entry.normalized_effort_int(),
-                -reference_ts,
-            )
-
-        sorted_entries = sorted(filter_list, key=sort_key)
+        sorted_entries = sorted(
+            filter_list,
+            key=lambda entry: agenda_sort_key(entry, now),
+        )
 
         for entry in sorted_entries:
             items.append(
@@ -1032,7 +1040,10 @@ def write_typst_agenda(
     for group in groups:
         rows: list[dict] = []
 
-        for entry in group.entries:
+        for entry in sorted(
+            group.entries,
+            key=lambda entry: agenda_sort_key(entry, now),
+        ):
             due = entry.effective_scheduled()
             start = due.astimezone(now.tzinfo) if due is not None else None
             duration = entry.effort if entry.effort is not None else 30
