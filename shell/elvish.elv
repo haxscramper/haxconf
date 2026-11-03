@@ -32,7 +32,7 @@ set E:VCPKG_ROOT = $E:HOME"/software/vcpkg"
 set E:EDITOR = nvim
 set E:PYENV_ROOT = $E:HOME"/.pyenv"
 
-set E:PATH = (
+set E:PATH = $E:PATH':'(
     cat $E:HAX_CONFIG_FILES_DIR/path_dirs.txt |
     envsubst |
     each {|path| put $path } |
