@@ -1,7 +1,7 @@
 General rules for any type of the code 
 
 - NEVER use `# ---` and other similar block comments, do not use any sort of delimiter comments in the generated output. Do not generate any sort of section/segmentation/table of content comments in the code. 
-- Do not add comments. 
+- Do not generate comments or documentation strings longer than 3 lines.
 - Never write more than two lines per documentable entry. Fields, methods for a class are individual entries, but the function arguments are a part of the function: so the class with 10 fields might contain 11 individual documentation sentences for every field, and then one for the overall class, but no more than that. 
 - Do not use emojis in the answer.
 - NEVER use prefix/postfix notation for variable and member names (like `m_field`, `_field` or `field_` over regular `field`). 
@@ -16,9 +16,10 @@ General rules for any type of the code
     - The "why" part is omitted most frequently, instead of "item is wrong", the message should provide "item is wrong, because ..." and then list the reason. 
     - Additionally, the reason should provide information about the context, not simply "item is not in the list", but rather "item is not in the list, expected items ... got ..." -- within reason. Formatting a 10k dict into exception is pointless, but at the same time, if there is a hardcoded list of approved values, it should be provided a part of error diagnostics. 
 - canonical extension for the YAML files is `.yaml`, unless this is strictly required by tools (e.g. `conanws.yml` is the only accepted), use the canonical extension. 
+- when writing CLI tools don't use `--flag/--no-flag` for the options, use explicit `--flag=True/--flag=False` (or without `=`, depending on the convention and other requirements). 
 
 # graphviz generation rules
-wh
+
 - Graphviz interprets `:` in the identifiers as a port IDs, the values must be sanitized to fix this. 
 
 # qt code rules
@@ -39,6 +40,7 @@ Use double quotes for strings, use type annotations. Use pathlib library for wor
 
 - Do not write type definitions unless explicitly required to for the answer. 
 - Do not write manual string interpolation for HTML, graphviz, similar text-based formats. Use appropriate library with corresponding data model, don't write ad-hoc garbage if there is a package for the same task already. 
+  - when writing code to generate HTML files, do not add CSS as a hardcoded string, instead use `Path(__file__).with_suffix(".css")` to access the file, and refer to the CSS file in the generated HTML -- do not copy the CSS content into the generated HTML. This allows page style to be adjusted without having to re-run the whole generation sequence. 
 - Provide code only for the requested functionality. 
 - Use type annotations. Use `beartype` for the function and class annotations and typing. 
   - Import `beartype.typing` instead of `typing` for type names. 
