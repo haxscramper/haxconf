@@ -1,18 +1,10 @@
-#!/usr/bin/env python
-
-import enum
-import json
-import math
-import re
 import subprocess
 import sys
-from dataclasses import dataclass
-from datetime import datetime, timedelta
 from html import escape
 from pathlib import Path
-import plumbum
 
 from org_agenda.agenda_types import *
+
 
 def make_cell(
     text: str | None,

@@ -1,22 +1,12 @@
-#!/usr/bin/env python
-
-
 import enum
-import json
-import math
-import re
-import subprocess
-import sys
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from html import escape
+from datetime import datetime
 from pathlib import Path
-import plumbum
 
-from pydantic import Field, BaseModel
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
 from org_agenda.agenda_utils import *
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
 
 class TimestampWithRepeat(BaseModel):
     timestamp: datetime | None = None

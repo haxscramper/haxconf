@@ -1,5 +1,3 @@
-#!/usr/bin/env python
-
 ROFI_THEME: str = """
 * {
   font: "Iosevka 12";
