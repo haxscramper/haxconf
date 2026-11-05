@@ -92,6 +92,78 @@ Ignore clocks belonging to child headings."
                   (setq latest start)))))
           latest)))))
 
+(defun hax/org-diary-expr-to-plist (expr &optional literal)
+  (cond
+   ((numberp expr)
+    (list :type "Number" :value expr))
+   ((stringp expr)
+    (list :type "String" :value (substring-no-properties expr)))
+   ((null expr)
+    (list :type "List" :args []))
+   ((symbolp expr)
+    (list :type "Symbol" :value (symbol-name expr)))
+   ((consp expr)
+    (unless (proper-list-p expr)
+      (error "Cannot serialize diary expression %S: dotted lists are unsupported"
+             expr))
+    (cond
+     ((and (not literal)
+           (eq (car expr) 'quote)
+           (= (length expr) 2)
+           (listp (cadr expr)))
+      (hax/org-diary-expr-to-plist (cadr expr) t))
+     ((and (not literal) (symbolp (car expr)))
+      (list
+       :type "Call"
+       :value (symbol-name (car expr))
+       :args (vconcat
+              (mapcar #'hax/org-diary-expr-to-plist (cdr expr)))))
+     (t
+      (list
+       :type "List"
+       :args (vconcat
+              (mapcar
+               (lambda (item)
+                 (hax/org-diary-expr-to-plist item literal))
+               expr))))))
+   (t
+    (error "Cannot serialize diary expression %S: unsupported Lisp value type %S"
+           expr (type-of expr)))))
+
+(defun hax/org-entry-diary-timestamps (marker)
+  (org-with-point-at marker
+    (save-excursion
+      (save-restriction
+        (org-back-to-heading t)
+        (org-narrow-to-subtree)
+        (forward-line 1)
+        (let ((pattern "\\(?:\\([<[]\\)%%\\|^[ \t]*%%\\)\\((\\)")
+              entries)
+          (while (re-search-forward pattern nil t)
+            (let ((opening (match-string-no-properties 1))
+                  (begin (match-beginning 0))
+                  (expression-begin (match-beginning 2)))
+              (goto-char expression-begin)
+              (let* ((read-circle nil)
+                     (expr (read (current-buffer)))
+                     (closing (cond
+                               ((equal opening "<") ?\>)
+                               ((equal opening "[") ?\]))))
+                (when closing
+                  (unless (eq (char-after) closing)
+                    (error
+                     "Invalid diary timestamp at %s:%d: expected %c after the S-expression"
+                     (or (buffer-file-name) (buffer-name))
+                     (line-number-at-pos begin t)
+                     closing))
+                  (forward-char 1))
+                (push
+                 (list
+                  :active (if (equal opening "[") :json-false t)
+                  :Expr (hax/org-diary-expr-to-plist expr))
+                 entries))))
+          (vconcat (nreverse entries)))))))
+
 (defun hax/org-element-entry-plist (headline)
   (let* ((marker (org-element-property :org-marker headline))
          (priority-value (org-element-property :priority headline)))
@@ -99,6 +171,7 @@ Ignore clocks belonging to child headings."
      :title (substring-no-properties
              (or (org-element-property :raw-value headline) ""))
      :effort (org-with-point-at marker (org-entry-get nil "EFFORT"))
+     :diary-timestamps (hax/org-entry-diary-timestamps marker)
      :created (hax/org-entry-timestamp-plist marker "CREATED")
      :deadline (hax/org-entry-timestamp-plist marker "DEADLINE")
      :scheduled (hax/org-entry-timestamp-plist marker "SCHEDULED")
@@ -144,44 +217,48 @@ Ignore clocks belonging to child headings."
 (defun hax/json-normalize (value)
   (cond
    ((null value)
-    nil)
-
+    :null)
+   ((eq value :json-false)
+    :false)
    ((and (listp value)
          (keywordp (car value)))
-    (cl-loop for (key val) on value by #'cddr
-             collect
-             (cons (substring (symbol-name key) 1)
-                   (hax/json-normalize val))))
-
-   ((listp value)
-    (mapcar #'hax/json-normalize value))
-
+    (let ((object (make-hash-table :test #'equal)))
+      (cl-loop for (key val) on value by #'cddr
+               do
+               (puthash
+                (substring (symbol-name key) 1)
+                (hax/json-normalize val)
+                object))
+      object))
+   ((or (listp value) (vectorp value))
+    (vconcat (mapcar #'hax/json-normalize value)))
    (t
     value)))
 
+
 (defun hax/get-agenda-json ()
-  (json-encode
+  (json-serialize
    (hax/json-normalize
     (hax/org-ql-collect-groups
      `((:header "In progress (NEXT/WIP/PAUSED/BLOCKED)"
         :files ,(org-agenda-files)
         :query (and
                 (not (todo "DONE" "CANCELED" "FAILED" "PARTIALLY"))
-                (not (tags-local "no_agenda"))
+                (not (tags-local "agenda##no_collect"))
                 (or
                  (tags-local "project##subproject")
                  (todo "NEXT" "WIP" "PAUSED" "BLOCKED"))))
 
        (:header "Staging todo"
         :files (,(expand-file-name hax/staging.org))
-        :query (and (level 1) (todo "TODO")) (not (tags-local "no_agenda")))
+        :query (and (level 1) (todo "TODO")) (not (tags-local "agenda##no_collect")))
 
        (:header "Notes & High priority project todos"
         :files (,(expand-file-name hax/notes.org)
                 ,(expand-file-name hax/projects.org))
         :query (and
                 (todo "TODO")
-                (not (tags-local "no_agenda"))
+                (not (tags-local "agenda##no_collect"))
                 (or
                  (and (path ,(expand-file-name hax/notes.org)))
                  (and

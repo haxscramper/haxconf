@@ -214,6 +214,9 @@ def build_display_items(groups: list[AgendaGroup]) -> list[DisplayItem]:
 
         def is_ok(it: AgendaEntry) -> bool:
             es = it.effective_scheduled()
+            if it.subtree_tags and "agenda##no_task_list" in it.subtree_tags:
+                return False
+
             if not es:
                 return True
 
@@ -296,4 +299,3 @@ def run_rofi(items: list[DisplayItem]) -> AgendaEntry | None:
         return None
 
     return selected_item.entry
-

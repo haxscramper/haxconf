@@ -7,6 +7,7 @@ from org_agenda.agenda_types import *
 
 TYPST_AGENDA_TEMPLATE: str = Path(__file__).with_suffix(".typ").read_text()
 
+
 def assign_typst_event_lanes(events: list[dict]) -> None:
     """Give overlapping events separate horizontal lanes within each day."""
     for day in range(7):
@@ -44,9 +45,6 @@ def assign_typst_event_lanes(events: list[dict]) -> None:
             cluster.append(event)
 
         finish_cluster()
-
-
-
 
 
 def write_typst_agenda(
