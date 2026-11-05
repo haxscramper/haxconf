@@ -71,6 +71,7 @@
 #code##cpp##lib##perfetto
 #code##cpp##lib##ranges
 #code##cpp##lib##souffle
+#code##cpp##lib##sqlite
 #code##cpp##lib##tbb
 #code##cpp##lib##tracy
 #code##cpp##lib##yoga
@@ -429,6 +430,7 @@
 #programming##refactoring##deadcode
 #programming##refactoring##duplicates
 #programming##refactoring##legacy
+#programming##refactoring##logic
 #programming##refactoring##naming
 #programming##refactoring##organization
 #programming##refactoring##simplify

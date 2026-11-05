@@ -15,6 +15,7 @@
   _i_:          Immediate todo
   _a_:          Capture under active subtree
   _p_:          Under project subtree
+  _t_:          Any file or subtree
   "
   ("<up>" (hax/org-insert-subtree-offset -1))
   ("<down>" (hax/org-insert-subtree-offset 1))
@@ -26,6 +27,7 @@
   ("s" (org-capture nil "S"))
   ("d" (org-capture nil "d"))
   ("i" (org-capture nil "i"))
+  ("t" (hax/insert-capture-under-subtree))
   ("a" (hax/insert-capture-under-subtree
         :entries (hax/org-collect-active-entries)))
   ("p" (hax/insert-capture-under-subtree

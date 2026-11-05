@@ -14,25 +14,45 @@
          (id (hax/get-subtree-id-for-marker (cdr tree-car))))
     (insert (format "[[id:%s][%s]]" id (if description description name)))))
 
-(cl-defun hax/insert-capture-under-subtree
-    (&key (entries (org-collect-known-entries)))
-  "Select a subtree from ENTRIES and capture a TODO entry beneath it."
+(cl-defun hax/insert-capture-under-subtree (&key entries)
+  "Capture a TODO under a selected heading or at file top level.
+
+When ENTRIES is non-nil, select a heading from ENTRIES.
+Otherwise, select an agenda file or any heading within it."
   (interactive)
-  (let ((target-marker
-         (copy-marker (cdr (hax/org-select-subtree entries)))))
-    (let ((org-capture-templates
-           `(("a" "Subtask under" entry
-              (function
-               ,(lambda ()
-                  (goto-marker target-marker)))
-              "* TODO %?
+  (let* ((location
+          (unless entries
+            (let ((org-refile-targets
+                   '((org-agenda-files :maxlevel . 100)))
+                  (org-refile-use-outline-path 'file)
+                  (org-outline-path-complete-in-steps nil)
+                  (org-refile-target-verify-function nil))
+              (org-refile-get-location "Capture target" nil t))))
+         (target-marker
+          (if entries
+              (copy-marker (cdr (hax/org-select-subtree entries)))
+            (when (nth 3 location)
+              (with-current-buffer
+                  (find-file-noselect (nth 1 location))
+                (copy-marker (nth 3 location))))))
+         (target
+          (if target-marker
+              `(function
+                ,(lambda ()
+                   (set-buffer (marker-buffer target-marker))
+                   (goto-char target-marker)))
+            `(file ,(nth 1 location))))
+         (org-capture-templates
+          `(("a" "TODO at target" entry
+             ,target
+             "* TODO %?
 :PROPERTIES:
 :CREATED: %U
 :END:
 "
-              :empty-lines-before 1
-              :empty-lines-after 1))))
-      (org-capture nil "a"))))
+             :empty-lines-before 1
+             :empty-lines-after 1))))
+    (org-capture nil "a")))
 
 (cl-defun hax/org-insert-link-to-subtree
     (&key description

@@ -32,7 +32,7 @@ set E:VCPKG_ROOT = $E:HOME"/software/vcpkg"
 set E:EDITOR = nvim
 set E:PYENV_ROOT = $E:HOME"/.pyenv"
 
-set E:PATH = (
+set E:PATH = $E:PATH':'(
     cat $E:HAX_CONFIG_FILES_DIR/path_dirs.txt |
     envsubst |
     each {|path| put $path } |
@@ -114,10 +114,10 @@ set alias:arg-replacer = '<++>'
 
 alias:new ls exa --sort type
 alias:new lsl exa --long --header --git --sort type
-alias:new lsa exa --all --long --header --git --sort type
-alias:new lst exa --tree --git-ignore
-alias:new lsta exa --tree --long --header --sort type --git --all
-alias:new lstl exa --tree --sort type --git --all
+alias:new lsa exa --all --long --header --git --sort type 
+alias:new lst exa --tree --git-ignore 
+alias:new lsta exa --tree --long --header --sort type --git --git-ignore --all 
+alias:new lstl exa --tree --sort type --git --all --git-ignore
 alias:new cp e:cp -r
 fn rm {|@args| e:mv --backup=numbered -vt /tmp/hax-trash $@args }
 
