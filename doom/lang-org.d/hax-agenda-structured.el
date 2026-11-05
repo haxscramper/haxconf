@@ -69,13 +69,28 @@
 
 
 (defun hax/org-element--latest-clock-end-value (_headline marker)
-  (let ((latest nil))
-    (org-with-point-at marker
-      (save-excursion
+  "Return the latest clock-in time for MARKER's task, or nil.
+Ignore clocks belonging to child headings."
+  (org-with-point-at marker
+    (save-excursion
+      (save-restriction
         (org-back-to-heading t)
-        (setq latest (hax/org-subtree-print-timestamps-iso8601))
-        ))
-    latest))
+        (let* ((begin (point))
+               (end (save-excursion
+                      (outline-next-heading)
+                      (point)))
+               latest)
+          (narrow-to-region begin end)
+          (org-element-map (org-element-parse-buffer) 'clock
+            (lambda (clock)
+              (let* ((timestamp (org-element-property :value clock))
+                     (start (and timestamp
+                                 (org-timestamp-to-time timestamp))))
+                (when (and start
+                           (or (null latest)
+                               (time-less-p latest start)))
+                  (setq latest start)))))
+          latest)))))
 
 (defun hax/org-element-entry-plist (headline)
   (let* ((marker (org-element-property :org-marker headline))
