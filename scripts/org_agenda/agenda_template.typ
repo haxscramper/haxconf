@@ -11,13 +11,13 @@
 #set par(leading: 0.4em)
 
 #let state-color(state) = rgb(
-  theme.todo.at(state, default: theme.muted),
+  theme.todo.at(state, default: theme.muted)
 )
 #let priority-color(priority) = rgb(
-  theme.priority.at(priority, default: theme.muted),
+  theme.priority.at(priority, default: theme.muted)
 )
 #let priority-fill(priority, fallback) = rgb(
-  theme.priority_background.at(priority, default: fallback),
+  theme.priority_background.at(priority, default: fallback)
 )
 
 #align(center)[
@@ -107,10 +107,6 @@
   }
 
   #for event in data.events {
-    if "agenda##no_task_list" in event.tags {
-      continue
-    }
-
     let lane-width = day-width / event.lanes
     let event-width = lane-width - 1.2mm
     let event-height = calendar-height * event.minutes / 960 - 0.6mm
@@ -170,15 +166,8 @@
 
 #let cells = ()
 #let headers = (
-  "CREATED",
-  "FILE",
-  "ΔSCH",
-  "L-CLOCKED",
-  "TIME",
-  "TODO",
-  "[#]",
-  "EFFORT",
-  "TASK",
+  "CREATED", "FILE", "ΔSCH", "L-CLOCKED", "TIME",
+  "TODO", "[#]", "EFFORT", "TASK",
 )
 
 #for header in headers {

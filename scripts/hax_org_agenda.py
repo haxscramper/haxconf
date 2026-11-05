@@ -3,12 +3,9 @@
 # dependencies = [
 #   "pydantic",
 #   "plumbum",
-#   "beartype",
-#   "loguru",
 # ]
 # ///
 
-import itertools
 import json
 import sys
 
@@ -18,8 +15,6 @@ from org_agenda.agenda_rofi import *
 from org_agenda.agenda_template import write_typst_agenda
 from org_agenda.agenda_types import *
 from pydantic import TypeAdapter
-from org_agenda.agenda_diary import expand_agenda_entry
-from loguru import logger
 
 
 def main() -> None:
@@ -31,36 +26,7 @@ def main() -> None:
     with open(input_path, "r", encoding="utf-8") as infile:
         raw_data = json.load(infile)
 
-    groups: list[AgendaGroup] = TypeAdapter(list[AgendaGroup]).validate_python(raw_data)
-
-    now = datetime.now().astimezone()
-    begin = (now - timedelta(days=now.weekday())).replace(
-        hour=0,
-        minute=0,
-        second=0,
-        microsecond=0,
-    )
-    end = begin + timedelta(days=7)
-
-    def get_entries(it: AgendaEntry) -> list[AgendaEntry]:
-        result = [occ for occ in expand_agenda_entry(it, begin, end)]
-        assert 1 <= len(result)
-        if "Dishwashing" in it.title:
-            for i in result:
-                logger.info(f"{i}")
-        return result
-
-    groups = [
-        group.model_copy(
-            update={
-                "entries": list(
-                    itertools.chain(*[get_entries(it) for it in group.entries])
-                )
-            }
-        )
-        for group in groups
-    ]
-
+    groups = TypeAdapter(list[AgendaGroup]).validate_python(raw_data)
     write_typst_agenda(groups)
     plumbum.local["typst"].run(["compile", "/tmp/agenda.typ"])
 

@@ -1,10 +1,8 @@
 import enum
 from dataclasses import dataclass
 from datetime import datetime
-from enum import StrEnum
 from pathlib import Path
 
-from beartype.typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from org_agenda.agenda_utils import *
@@ -18,57 +16,6 @@ class TimestampWithRepeat(BaseModel):
     @classmethod
     def _parse_timestamp(cls, value: str | datetime | None) -> datetime | None:
         return parse_timestamp(value)
-
-
-class ExprType(StrEnum):
-    CALL = "Call"
-    LIST = "List"
-    SYMBOL = "Symbol"
-    NUMBER = "Number"
-    STRING = "String"
-
-
-class CallExpr(BaseModel):
-    type: Literal[ExprType.CALL] = ExprType.CALL
-    value: str
-    args: list["Expr"] = Field(default_factory=list)
-
-
-class ListExpr(BaseModel):
-    type: Literal[ExprType.LIST] = ExprType.LIST
-    args: list["Expr"] = Field(default_factory=list)
-
-
-class SymbolExpr(BaseModel):
-    type: Literal[ExprType.SYMBOL] = ExprType.SYMBOL
-    value: str
-
-
-class NumberExpr(BaseModel):
-    type: Literal[ExprType.NUMBER] = ExprType.NUMBER
-    value: int | float
-
-
-class StringExpr(BaseModel):
-    type: Literal[ExprType.STRING] = ExprType.STRING
-    value: str
-
-
-type Expr = Annotated[
-    CallExpr | ListExpr | SymbolExpr | NumberExpr | StringExpr,
-    Field(discriminator="type"),
-]
-
-
-CallExpr.model_rebuild()
-ListExpr.model_rebuild()
-
-
-class DiaryTimestamp(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    active: bool
-    expr: Expr = Field(alias="Expr")
 
 
 class AgendaEntry(BaseModel):
@@ -88,21 +35,6 @@ class AgendaEntry(BaseModel):
     file: str = ""
     subtree_path: list[str] | None = Field(default=None, alias="subtree-path")
     subtree_line: int | None = Field(default=None, alias="subtree-line")
-    diary_timestamps: list[DiaryTimestamp] = Field(
-        default_factory=list,
-        alias="diary-timestamps",
-    )
-
-    def is_diary(self) -> bool:
-        return 0 < len(self.diary_timestamps)
-
-    @field_validator("diary_timestamps", mode="before")
-    @classmethod
-    def normalize_diary_timestamps(cls, value: object) -> object:
-        if isinstance(value, dict) and not value:
-            return []
-        return value
-
 
     @field_validator("last_clocked_in", mode="before")
     @classmethod
@@ -186,7 +118,7 @@ class AgendaEntry(BaseModel):
             return self.last_clocked_in
         if self.created and self.created.timestamp:
             return self.created.timestamp
-        return datetime.fromtimestamp(0, tz=now_utc().tzinfo)
+        return datetime.fromtimestamp(0, tz=now_utc())
 
     def is_due_today_or_overdue(self, now: datetime) -> bool:
         due = self.effective_scheduled()
@@ -237,6 +169,7 @@ class Columns(str, enum.Enum):
     EFFORT = "EEE"
 
 
+
 def agenda_sort_key(
     entry: AgendaEntry,
     now: datetime,
@@ -284,3 +217,6 @@ def agenda_sort_key(
         entry.normalized_effort_int(),
         -reference_ts,
     )
+
+
+    
