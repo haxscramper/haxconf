@@ -122,57 +122,17 @@ being called."
 
 ;; (advice-add 'org-todo :around #'hax/org-prevent-same-state-change)
 
-(setq hax/org-priority-list '(?X ?S ?A ?B ?C ?D ?E ?F))
-
-(defun hax/org-priority-set-p ()
-  (interactive)
-  (let* ((element (org-element-context))
-         (type (org-element-type element)))
-    (if (eq type 'headline) (org-element-property :priority element)
-      nil)))
-
-
-(defun hax/org-change-priority (direction)
-  (interactive)
-  (let* ((cur-str (org-entry-get (point) "PRIORITY"))
-         (cur (string-to-char cur-str))
-         (new (char-to-string
-               (if (eq direction 'up)
-                   (or (nth 1 (member cur (reverse hax/org-priority-list)))
-                       org-priority-lowest)
-                 (or (nth 1 (member cur hax/org-priority-list))
-                     org-priority-highest)))))
-    (if (hax/org-priority-set-p)
-        (if (or (and (eq direction 'down) (equal cur ?F))
-                (and (eq direction 'up) (equal cur ?X)))
-            (progn
-              (hax/org-remove-priority-at-point)
-              (hax/org-add-log-entry
-               (format "- Priority \"%s\" Removed at %s"
-                       cur-str (hax/current-timestamp))))
-          (progn
-            (org-entry-put (point) "PRIORITY" new)
-            (hax/org-add-log-entry
-             (format "- Priority \"%s\" Changed From \"%s\" at %s"
-                     new cur-str (hax/current-timestamp)))))
-      (progn
-        (org-entry-put (point) "PRIORITY" cur-str)
-        (hax/org-add-log-entry
-         (format "- Priority \"%s\" Added at %s" cur-str (hax/current-timestamp)))))))
-
-(defun hax/org-remove-priority-at-point ()
-  (interactive)
-  (let* ((element (org-element-at-point))
-         (priority (org-element-property :priority element)))
-    (when priority  ;; Only operate on headlines with a priority
-      (save-excursion
-        (goto-char (org-element-property :begin element))
-        (re-search-forward "\\[#.\\]\s?" (org-element-property :end element))
-        (replace-match "")))))
-
 (require 'org)
 (require 'hydra)
 
+(setq hax/org-priority-list '(?X ?S ?A ?B ?C ?D ?E ?F))
+
+(defun hax/org-priority-set-p ()
+  "Return the current heading's explicit priority, or nil."
+  (interactive)
+  (save-excursion
+    (org-back-to-heading t)
+    (org-element-property :priority (org-element-at-point))))
 
 (defun hax/org-set-priority (priority)
   "Set or remove the current heading's PRIORITY and log the change."
@@ -181,8 +141,8 @@ being called."
     ;; Allow every character in the custom priority list.
     (let* ((org-priority-highest (apply #'min hax/org-priority-list))
            (org-priority-lowest (apply #'max hax/org-priority-list))
-           (old (org-element-property :priority (org-element-at-point)))
-           (message
+           (old (hax/org-priority-set-p))
+           (log-message
             (cond
              ((eq priority 'remove)
               (when old
@@ -192,10 +152,33 @@ being called."
              ((not (equal old priority))
               (format "- Priority \"%c\" Changed From \"%c\""
                       priority old)))))
-      (when message
+      (when log-message
         (org-priority priority)
         (hax/org-add-log-entry
-         (format "%s at %s" message (hax/current-timestamp)))))))
+         (format "%s at %s" log-message (hax/current-timestamp)))))))
+
+(defun hax/org-change-priority (direction)
+  "Move the current priority in DIRECTION, either `up' or `down'.
+Add the default priority when none is set.
+Remove the priority when moving beyond either end of the list."
+  (unless (memq direction '(up down))
+    (user-error "Invalid priority direction: %S" direction))
+  (save-excursion
+    (org-back-to-heading t)
+    (let* ((current (hax/org-priority-set-p))
+           (priorities (if (eq direction 'up)
+                           (reverse hax/org-priority-list)
+                         hax/org-priority-list)))
+      (hax/org-set-priority
+       (if current
+           (or (cadr (memq current priorities)) 'remove)
+         (string-to-char (org-entry-get (point) "PRIORITY")))))))
+
+(defun hax/org-remove-priority-at-point ()
+  "Remove the current heading's priority and log the change."
+  (interactive)
+  ;; Only operate on headlines with a priority.
+  (hax/org-set-priority 'remove))
 
 (eval
  `(defhydra hax/hydra-org-priority (:color blue :columns 4)
@@ -210,8 +193,9 @@ being called."
            'face (or (cdr (assq priority org-priority-faces))
                      'org-priority))))
        hax/org-priority-list)
-    ("r" (hax/org-set-priority 'remove) "Remove")
+    ("r" (hax/org-remove-priority-at-point) "Remove")
     ("q" nil "Cancel")))
+
 
 (defun org-count-subheadings ()
   "Count the number of direct and recursive subheadings below the current heading. Return cons with `(CHILDREN . DESCENDANTS)'"
