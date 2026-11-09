@@ -87,6 +87,7 @@
     ~/.config/fontconfig/fonts.conf: desktop/fonts.conf
 
     ~/.config/Code/User/settings.json: desktop/vscode_user_settings.json
+    ~/.config/Code/User/tasks.json: desktop/vscode_user_tasks.json
     ~/.config/Code/User/keybindings.json: desktop/vscode_user_keybindings.json
     ~/.config/Code/User/snippets: desktop/vscode_user_snippets
 

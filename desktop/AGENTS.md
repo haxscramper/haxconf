@@ -1,7 +1,7 @@
 General rules for any type of the code 
 
 - NEVER use `# ---` and other similar block comments, do not use any sort of delimiter comments in the generated output. Do not generate any sort of section/segmentation/table of content comments in the code. 
-- Do not generate comments or documentation strings longer than 3 lines.
+- Do not generate comments or documentation strings longer than 3 lines. For non-trivial fields, functions, classes, db tables etc. consider adding documentation. Don't add it everywhere, but for a complex logic, especially if it is integrated into the larger program (e.g. not in the context when the user asks to write a one-off script), documentation can be beneficial.
 - Never write more than two lines per documentable entry. Fields, methods for a class are individual entries, but the function arguments are a part of the function: so the class with 10 fields might contain 11 individual documentation sentences for every field, and then one for the overall class, but no more than that. 
 - Do not use emojis in the answer.
 - NEVER use prefix/postfix notation for variable and member names (like `m_field`, `_field` or `field_` over regular `field`). 
@@ -62,6 +62,8 @@ Use double quotes for strings, use type annotations. Use pathlib library for wor
   - NEVER write functions returning free-form `dict`, NEVER write functions returning typed tuples with four different elements or more. In both cases, define a dataclass with local name based on off the function `_SetupResultType` and the specific fields. Add documentation to the object fields.
 - use `plumbum` for running commands
 - If the import/runtime error is caused by the name conflict (file name is already reserved or something like that), do not attempt to write degenerate hacks around imports, tell that there is a name conflict. 
+- Don't write `(parent / "file").write_text()`, there is a `.joinpath()` method, use it to join the path elements if the result must be used in chain call of methods. 
+- Don't write explicit `encoding="utf-8"` for text write or read, for both `open()` and pathlib API. 
 
 ## `betterproto2` usage
 
@@ -94,3 +96,8 @@ Use double quotes for strings, use type annotations. Use pathlib library for wor
 - ALWAYS use `{}` when writing if/else/while etc. NEVER use syntax without curly braces.
 - Let the exceptions in the code propagate. Unless specified as an edge case to handle, do not focus on defensive coding. If the logic is broken I want to see it fail explicitly instead of silently ignore the errors or log the warnings.
 - Asume C++23 and above
+
+# SQLite 
+
+- `sqlite_` prefix is preserved for the internal use, do not use the identifiers starting with this name
+- when using `sqlalchemy` do not construct the tables using explicitl `Table()` constructor, use the declarative API that allows to declare the types using python classes.

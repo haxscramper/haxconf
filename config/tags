@@ -26,6 +26,8 @@
 #activity##video
 #activity##write
 #activity##write##personal
+#agenda##no_collect
+#agenda##no_task_list
 #android##emulator
 #anime
 #application##inkscape
@@ -370,7 +372,6 @@
 #nim##project##fsm_build
 #nim##rewrite
 #nlp
-#no_agenda
 #note
 #note##code
 #organization
@@ -618,6 +619,7 @@
 #software##emacs##org
 #software##emacs##org##agenda
 #software##emcc
+#software##fedora
 #software##filezilla
 #software##firefox
 #software##gallery_dl
@@ -706,6 +708,7 @@
 #software##valgrind##callgrind
 #software##vscode
 #software##wasm
+#software##wayland
 #software##whisper.cpp
 #software##whisper_cpp
 #software##wikidata

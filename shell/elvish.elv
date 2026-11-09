@@ -137,6 +137,7 @@ set edit:abbr['gis ']  = 'git status -s '
 set edit:abbr['gisn ']  = 'git status -s . ; echo ; git branch -v ; echo ; git stash list '
 set edit:abbr['gicm ']  = 'git commit -m "['
 set edit:abbr['gil ']  = 'git log --graph --oneline --decorate -n20 '
+set edit:abbr['gilt ']  = "git log --graph --decorate -n20 --format='%C(auto)%h%d %C(green)%ad%Creset %s' --date=iso-strict"
 set edit:abbr['gia ']  = 'git add '
 set edit:abbr['gid ']  = 'git diff '
 set edit:abbr['gids ']  = 'git diff --staged '

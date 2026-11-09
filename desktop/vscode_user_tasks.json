@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks"  : [
+    {
+      "label"         : "Copy selection as Markdown",
+      "type"          : "process",
+      "command"       : "copy_vscode_selection_for_context.py",
+      "args"          : [
+        "${relativeFile}",    "${file}",            "${workspaceFolder}",
+        "${lineNumber}",      "${fileExtname}",     "${selectedText}"
+      ],
+      "problemMatcher": [],
+      "presentation"  : {
+        "reveal"          : "never",
+        "focus"           : false,
+        "panel"           : "shared",
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label"       : "Run My Custom Script",
+      "type"        : "shell",
+      "command"     : "echo 'Task is running!'",
+      "group"       : {"kind": "build", "isDefault": true},
+      "presentation": {"reveal": "always", "panel": "shared"}
+    }
+  ]
+}
