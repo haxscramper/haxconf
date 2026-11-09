@@ -176,29 +176,28 @@
      ;; context of what you are working with.
      org-roam-ui-follow nil))
 
-  (let ((project-files
-         (directory-files-recursively hax/projects.d "\\.org\\'")))
-    (setq org-agenda-files
-          (append (list hax/main.org
-                        hax/staging.org
-                        hax/notes.org
-                        hax/repeated.org
-                        hax/projects.org
-                        hax/projects_cold.org)
-                  project-files)
-          org-refile-targets
-          (append `((nil :maxlevel . 4)
-                    (,hax/fic.org :maxlevel . 9)
-                    (,hax/main.org :maxlevel . 3)
-                    (,hax/projects.org :maxlevel . 7)
-                    (,hax/projects_cold.org :maxlevel . 7)
-                    (,hax/notes.org :maxlevel . 3)
-                    (,hax/staging.org :maxlevel . 1))
-                  (mapcar
-                   (lambda (file)
-                     `(,file :maxlevel . 7))
-                   project-files))))
-  
+  (setq hax/projects.d-files-list (directory-files-recursively hax/projects.d "\\.org\\'"))
+  (setq hax/projects-all.org (append hax/projects.d-files-list (list hax/projects.org)))
+  (setq org-agenda-files
+        (append (list hax/main.org
+                      hax/staging.org
+                      hax/notes.org
+                      hax/repeated.org
+                      hax/projects.org
+                      hax/projects_cold.org)
+                hax/projects.d-files-list)
+        org-refile-targets
+        (append `((nil :maxlevel . 4)
+                  (,hax/fic.org :maxlevel . 9)
+                  (,hax/main.org :maxlevel . 3)
+                  (,hax/projects_cold.org :maxlevel . 7)
+                  (,hax/notes.org :maxlevel . 3)
+                  (,hax/staging.org :maxlevel . 1))
+                (mapcar
+                 (lambda (file)
+                   `(,file :maxlevel . 7))
+                 hax/projects-all.org)))
+
   (setq
    ;; Yes, you can in fact consider the entry completed with some of the
    ;; `TODO' left over, this happens, in real life not all tasks must be
@@ -368,9 +367,9 @@
       (when (member language '("inkscape" "drawio"))
         (org-fold-hide-block-toggle 'on))))
 
-(require 'souffle-ts-mode)
-(add-to-list 'org-src-lang-modes '("souffle" . souffle-ts))
-(setq org-src-fontify-natively t)
+  (require 'souffle-ts-mode)
+  (add-to-list 'org-src-lang-modes '("souffle" . souffle-ts))
+  (setq org-src-fontify-natively t)
   )
 
 

@@ -163,10 +163,24 @@ DISPLAY."
                      nil))))
 
 
-(cl-defun hax/org-goto-select-subtree (&optional (entries (org-collect-known-entries)))
-  "Interactively select subtree and return position of the marker for it"
+(cl-defun hax/org-goto-select-subtree (&optional entries)
+  "Go to an agenda file or a heading within it.
+
+Show headings with their file and outline path.
+Selecting a file goes to the beginning of that file.
+
+When ENTRIES is non-nil, select a heading from ENTRIES instead."
   (interactive)
-  (goto-marker (cdr (hax/org-select-subtree entries))))
+  (if entries
+      (goto-marker (cdr (hax/org-select-subtree entries)))
+    (let* ((org-refile-targets
+            '((org-agenda-files :maxlevel . 100)))
+           (org-refile-use-outline-path 'file)
+           (org-outline-path-complete-in-steps nil)
+           (org-refile-target-verify-function nil)
+           (location (org-refile-get-location "Go to" nil t)))
+      (find-file (nth 1 location))
+      (goto-char (or (nth 3 location) (point-min))))))
 
 
 (defun hax/org-collect-repeated-entries ()

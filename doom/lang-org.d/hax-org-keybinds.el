@@ -33,7 +33,9 @@
   ("p" (hax/insert-capture-under-subtree
         :entries
         (let ((org-agenda-files
-               (list (expand-file-name hax/projects.org))))
+               (mapcar (lambda (it) (expand-file-name it)) hax/projects-all.org)
+               ;; (list (expand-file-name hax/projects.org))
+               ))
           (hax/org-collect-ql-entries '(heading)))))
   ("q" nil "cancel"))
 
@@ -261,7 +263,8 @@
                     (org-clock-goto)
                     (org-clock-out)
                     (hax/ensure-todo "COMPLETED")))
-   :n "oag" #'hax/org-goto-select-active-subtree
+   :n "oag" #'hax/org-goto-select-subtree
+   :n "oaG" #'hax/org-goto-select-active-subtree
    :n "oaC" #'hax/org-complete-interactively)
 
   (map!

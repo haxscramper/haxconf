@@ -18,30 +18,56 @@
   "Capture a TODO under a selected heading or at file top level.
 
 When ENTRIES is non-nil, select a heading from ENTRIES.
-Otherwise, select an agenda file or any heading within it."
+Otherwise, select an agenda file or any heading within it.
+
+Display each heading with its file name and full outline path."
   (interactive)
-  (let* ((location
+  (let* ((files
           (unless entries
-            (let ((org-refile-targets
-                   '((org-agenda-files :maxlevel . 100)))
-                  (org-refile-use-outline-path 'file)
-                  (org-outline-path-complete-in-steps nil)
-                  (org-refile-target-verify-function nil))
-              (org-refile-get-location "Capture target" nil t))))
+            (mapcar #'expand-file-name (org-agenda-files))))
+         (heading-entries
+          (or entries
+              (hax/org-collect-ql-entries '(heading))))
+         (candidates
+          (append
+           ;; File targets remain strings so capture can distinguish them
+           ;; from heading markers, including headings at point-min.
+           (mapcar
+            (lambda (file)
+              (cons
+               (propertize
+                (abbreviate-file-name file)
+                'face 'font-lock-string-face)
+               file))
+            files)
+           (mapcar
+            (lambda (entry)
+              (let* ((marker (cdr entry))
+                     (file
+                      (buffer-file-name (marker-buffer marker))))
+                (cons
+                 (concat
+                  (propertize
+                   (file-name-nondirectory file)
+                   'face 'font-lock-string-face)
+                  " :: "
+                  ;; Preserve the outline's existing text properties.
+                  (car entry))
+                 marker)))
+            heading-entries)))
+         (selection
+          (cdr
+           (hax/org-select-subtree candidates)))
          (target-marker
-          (if entries
-              (copy-marker (cdr (hax/org-select-subtree entries)))
-            (when (nth 3 location)
-              (with-current-buffer
-                  (find-file-noselect (nth 1 location))
-                (copy-marker (nth 3 location))))))
+          (when (markerp selection)
+            (copy-marker selection)))
          (target
           (if target-marker
               `(function
                 ,(lambda ()
                    (set-buffer (marker-buffer target-marker))
                    (goto-char target-marker)))
-            `(file ,(nth 1 location))))
+            `(file ,selection)))
          (org-capture-templates
           `(("a" "TODO at target" entry
              ,target
@@ -53,6 +79,7 @@ Otherwise, select an agenda file or any heading within it."
              :empty-lines-before 1
              :empty-lines-after 1))))
     (org-capture nil "a")))
+
 
 (cl-defun hax/org-insert-link-to-subtree
     (&key description

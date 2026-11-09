@@ -44,6 +44,7 @@
 (defun hax/org-paste-clipboard (&optional default-name to-monochrome-image)
   (interactive "P")
   (require 'org-download)
+  (require 'cl-lib)
   (let* ((file
           (when default-name
             (read-string
@@ -59,22 +60,61 @@
          (image-target
           (or (and (member "image/png" targets) "image/png")
               (--first (s-starts-with? "image/" it) targets))))
-    ;; If clipboard does not contain image use regular pasting logic,
-    ;; otherwise insert image. Mapybe `p' should work differently in
-    ;; org-mode instead, but I'm not sure about that.
     (if image-target
-        (let* ((org-download-screenshot-file
-                (make-temp-file "org-download-" nil ".jpg"))
-               (org-download-screenshot-method
-                (format
-                 (concat
-                  "xclip -selection clipboard -t %s -o"
-                  " | magick - -background white -alpha remove -alpha off"
-                  " %s -quality 95 jpg:%%s")
-                 (shell-quote-argument image-target)
-                 (if to-monochrome-image "-monochrome" ""))))
+        (let* ((temp-dir (make-temp-file "org-download-" t))
+               (source (expand-file-name "clipboard" temp-dir))
+               (png (expand-file-name "image.png" temp-dir))
+               (jpg (expand-file-name "image.jpg" temp-dir)))
           (unwind-protect
-              (org-download-screenshot file)
-            (when (file-exists-p org-download-screenshot-file)
-              (delete-file org-download-screenshot-file))))
+              (cl-labels
+                  ((run (program destination &rest args)
+                     (let ((status
+                            (apply #'call-process
+                                   program nil destination nil args)))
+                       (unless (equal status 0)
+                         (error "%s failed: %s" program status)))))
+                ;; Preserve the clipboard bytes without text conversion.
+                (let ((coding-system-for-read 'binary)
+                      (coding-system-for-write 'binary))
+                  (with-temp-file source
+                    (set-buffer-multibyte nil)
+                    (run "xclip" t
+                         "-selection" "clipboard"
+                         "-t" image-target "-o")))
+
+                ;; Keep the original PNG unless conversion is requested.
+                (if (and (equal image-target "image/png")
+                         (not to-monochrome-image))
+                    (copy-file source png)
+                  (apply #'run "magick" nil source
+                         (append
+                          (when to-monochrome-image
+                            '("-background" "white"
+                              "-alpha" "remove" "-alpha" "off"
+                              "-monochrome"))
+                          (list png))))
+                ;; If clipboard does not contain image use regular pasting logic,
+                ;; otherwise insert image. Mapybe `p' should work differently in
+                ;; org-mode instead, but I'm not sure about that.
+                (run "magick" nil png
+                     "-background" "white"
+                     "-alpha" "remove" "-alpha" "off"
+                     "-quality" "90"
+                     jpg)
+
+                (let* ((selected
+                        (if (< (file-attribute-size (file-attributes jpg))
+                               (file-attribute-size (file-attributes png)))
+                            jpg
+                          png))
+                       (org-download-screenshot-file
+                        (expand-file-name
+                         (concat "screenshot."
+                                 (file-name-extension selected))
+                         temp-dir))
+                       (org-download-screenshot-method
+                        (format "cp -- %s %%s"
+                                (shell-quote-argument selected))))
+                  (org-download-screenshot file)))
+            (delete-directory temp-dir t)))
       (evil-paste-after-without-register 1))))

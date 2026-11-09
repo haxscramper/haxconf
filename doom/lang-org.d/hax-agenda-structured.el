@@ -167,26 +167,29 @@ Ignore clocks belonging to child headings."
         :files ,(org-agenda-files)
         :query (and
                 (not (todo "DONE" "CANCELED" "FAILED" "PARTIALLY"))
-                (not (tags-local "no_agenda"))
+                (not (tags-local "agenda##no_collect"))
                 (or
                  (tags-local "project##subproject")
                  (todo "NEXT" "WIP" "PAUSED" "BLOCKED"))))
 
        (:header "Staging todo"
         :files (,(expand-file-name hax/staging.org))
-        :query (and (level 1) (todo "TODO")) (not (tags-local "no_agenda")))
+        :query (and (level 1) (todo "TODO")) (not (tags-local "agenda##no_collect")))
 
        (:header "Notes & High priority project todos"
         :files (,(expand-file-name hax/notes.org)
-                ,(expand-file-name hax/projects.org))
-        :query (and
-                (todo "TODO")
-                (not (tags-local "no_agenda"))
-                (or
-                 (and (path ,(expand-file-name hax/notes.org)))
-                 (and
-                  (path ,(expand-file-name hax/projects.org))
-                  (or (priority "X") (priority "A") (priority "S"))))))
+                ,@(mapcar #'expand-file-name hax/projects-all.org))
+        :query  (and
+                 (todo "TODO")
+                 (not (tags-local "agenda##no_collect"))
+                 (or
+                  (and (path ,(expand-file-name hax/notes.org)))
+                  (and
+                   (or ,@(mapcar
+                          (lambda (file)
+                            `(path ,(expand-file-name file)))
+                          hax/projects-all.org))
+                   (or (priority "X") (priority "A") (priority "S"))))))
 
        ;; (:header "2-week preview"
        ;;  :files ,(org-agenda-files)
