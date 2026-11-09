@@ -257,6 +257,7 @@
    :desc "Complete repeated task"
    :n "oarc" (cmd! (hax/org-complete-interactively "COMPLETED" 'repeated))
 
+   :n "op" #'hax/hydra-org-priority/body
    :n "oao" #'org-clock-out
    :desc "Complete current clock"
    :n "oac" (cmd! (save-excursion

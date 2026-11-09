@@ -170,6 +170,48 @@ being called."
         (re-search-forward "\\[#.\\]\s?" (org-element-property :end element))
         (replace-match "")))))
 
+(require 'org)
+(require 'hydra)
+
+
+(defun hax/org-set-priority (priority)
+  "Set or remove the current heading's PRIORITY and log the change."
+  (save-excursion
+    (org-back-to-heading t)
+    ;; Allow every character in the custom priority list.
+    (let* ((org-priority-highest (apply #'min hax/org-priority-list))
+           (org-priority-lowest (apply #'max hax/org-priority-list))
+           (old (org-element-property :priority (org-element-at-point)))
+           (message
+            (cond
+             ((eq priority 'remove)
+              (when old
+                (format "- Priority \"%c\" Removed" old)))
+             ((null old)
+              (format "- Priority \"%c\" Added" priority))
+             ((not (equal old priority))
+              (format "- Priority \"%c\" Changed From \"%c\""
+                      priority old)))))
+      (when message
+        (org-priority priority)
+        (hax/org-add-log-entry
+         (format "%s at %s" message (hax/current-timestamp)))))))
+
+(eval
+ `(defhydra hax/hydra-org-priority (:color blue :columns 4)
+    "Priority"
+    ,@(mapcar
+       (lambda (priority)
+         (list
+          (downcase (char-to-string priority))
+          `(hax/org-set-priority ,priority)
+          (propertize
+           (format "[#%c]" priority)
+           'face (or (cdr (assq priority org-priority-faces))
+                     'org-priority))))
+       hax/org-priority-list)
+    ("r" (hax/org-set-priority 'remove) "Remove")
+    ("q" nil "Cancel")))
 
 (defun org-count-subheadings ()
   "Count the number of direct and recursive subheadings below the current heading. Return cons with `(CHILDREN . DESCENDANTS)'"

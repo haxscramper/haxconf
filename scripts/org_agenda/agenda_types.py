@@ -118,7 +118,7 @@ class AgendaEntry(BaseModel):
             return self.last_clocked_in
         if self.created and self.created.timestamp:
             return self.created.timestamp
-        return datetime.fromtimestamp(0, tz=now_utc())
+        return datetime.fromtimestamp(0, tz=now_utc().tzinfo)
 
     def is_due_today_or_overdue(self, now: datetime) -> bool:
         due = self.effective_scheduled()
@@ -169,7 +169,6 @@ class Columns(str, enum.Enum):
     EFFORT = "EEE"
 
 
-
 def agenda_sort_key(
     entry: AgendaEntry,
     now: datetime,
@@ -217,6 +216,3 @@ def agenda_sort_key(
         entry.normalized_effort_int(),
         -reference_ts,
     )
-
-
-    
