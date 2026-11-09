@@ -190,10 +190,6 @@
         "when": "remoteFileDialogVisible"
     },
     {
-        "key": "ctrl+k ctrl+o",
-        "command": "workbench.action.closeEditorsInOtherGroups"
-    },
-    {
         "key": "alt+left",
         "command": "-org.decrementContext",
         "when": "editorLangId == 'org'"
@@ -266,5 +262,27 @@
     {
         "key": "ctrl+shift+i",
         "command": "-composer.newAgentChat"
+    },
+    {
+        "key": "ctrl+k ctrl+o",
+        "command": "workbench.action.joinAllGroups"
+    },
+    {
+        "key": "ctrl+shift+alt+insert",
+        "command": "workbench.action.tasks.runTask",
+        "args": "Copy selection as Markdown"
+    },
+    {
+        "key": "alt+r t",
+        "command": "-taskexplorer.runLastTask",
+        "when": "taskexplorer:enabled"
+    },
+    {
+        "key": "ctrl+pageup",
+        "command": "-workbench.action.previousEditor"
+    },
+    {
+        "key": "ctrl+pagedown",
+        "command": "-workbench.action.nextEditor"
     }
 ]

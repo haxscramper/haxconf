@@ -1,31 +1,32 @@
 {
     "editor.occurrencesHighlight": "off",
     "clangd.checkUpdates": false,
-	"code-runner.enableAppInsights": false,
-	"docker-explorer.enableTelemetry": false,
-	"extensions.ignoreRecommendations": true,
-	"gitlens.showWelcomeOnInstall": false,
-	"gitlens.showWhatsNewAfterUpgrades": false,
-	"java.help.firstView": "none",
-	"java.help.showReleaseNotes": false,
-	"julia.enableTelemetry": false,
-	"kite.showWelcomeNotificationOnStartup": false,
-	"liveServer.settings.donotShowInfoMsg": true,
-	"Lua.telemetry.enable": false,
-	"material-icon-theme.showWelcomeMessage": false,
-	"pros.showWelcomeOnStartup": false,
-	"pros.useGoogleAnalytics": false,
-	"redhat.telemetry.enabled": false,
-	"rpcServer.showStartupMessage": false,
-	"shellcheck.disableVersionCheck": true,
-	"sonarlint.disableTelemetry": true,
-	"telemetry.enableCrashReporter": false,
-	"telemetry.enableTelemetry": false,
-	"telemetry.telemetryLevel": "off",
-	"terraform.telemetry.enabled": false,
-	"update.showReleaseNotes": false,
-	"vsicons.dontShowNewVersionMessage": true,
-	"workbench.welcomePage.walkthroughs.openOnInstall": false,
+    "clangd.arguments": ["--function-arg-placeholders=0"],
+    "code-runner.enableAppInsights": false,
+    "docker-explorer.enableTelemetry": false,
+    "extensions.ignoreRecommendations": true,
+    "gitlens.showWelcomeOnInstall": false,
+    "gitlens.showWhatsNewAfterUpgrades": false,
+    "java.help.firstView": "none",
+    "java.help.showReleaseNotes": false,
+    "julia.enableTelemetry": false,
+    "kite.showWelcomeNotificationOnStartup": false,
+    "liveServer.settings.donotShowInfoMsg": true,
+    "Lua.telemetry.enable": false,
+    "material-icon-theme.showWelcomeMessage": false,
+    "pros.showWelcomeOnStartup": false,
+    "pros.useGoogleAnalytics": false,
+    "redhat.telemetry.enabled": false,
+    "rpcServer.showStartupMessage": false,
+    "shellcheck.disableVersionCheck": true,
+    "sonarlint.disableTelemetry": true,
+    "telemetry.enableCrashReporter": false,
+    "telemetry.enableTelemetry": false,
+    "telemetry.telemetryLevel": "off",
+    "terraform.telemetry.enabled": false,
+    "update.showReleaseNotes": false,
+    "vsicons.dontShowNewVersionMessage": true,
+    "workbench.welcomePage.walkthroughs.openOnInstall": false,
     "explorer.confirmDragAndDrop": false,
     "explorer.autoReveal": false,
     "vim.disableExtension": true,
@@ -39,10 +40,7 @@
     "editor.unicodeHighlight.ambiguousCharacters": false,
     "nim.lintOnSave": false,
     "githubPullRequests.queries": [
-        {
-            "label": "Local Pull Request Branches",
-            "query": "default"
-        },
+        {"label": "Local Pull Request Branches", "query": "default"},
         {
             "label": "Waiting For My Review",
             "query": "repo:${owner}/${repository} is:open review-requested:${user}"
@@ -51,57 +49,41 @@
             "label": "Assigned To Me",
             "query": "repo:${owner}/${repository} is:open assignee:${user}"
         },
-        {
-            "label": "All PRs",
-            "query": "repo:${owner}/${repository} sort:updated-desc"
-        },
+        {"label": "All PRs", "query": "repo:${owner}/${repository} sort:updated-desc"},
         {
             "label": "Created By Me",
             "query": "repo:${owner}/${repository} is:open author:${user}"
         },
-        {
-            "label": "All Open",
-            "query": "default"
-        }
+        {"label": "All Open", "query": "default"}
     ],
     // Stop the buzz
-    "update.mode": "none",
+    "update.mode"                        : "none",
     "csharp.suppressDotnetInstallWarning": true,
-    "workbench.colorTheme": "High Contrast Theme",
+    "workbench.colorTheme"               : "High Contrast Theme",
     // What else?
-    "cmake.configureOnOpen": false,
-    "editor.fontFamily": "'Iosevka', 'monospace', monospace",
+    "cmake.configureOnOpen"              : false,
+    "editor.fontFamily"                  : "'Iosevka', 'monospace', monospace",
     // Because neovim extension is used
-    "editor.lineNumbers": "relative",
-    "files.autoSave": "onFocusChange",
+    "editor.lineNumbers"                 : "relative",
+    "files.autoSave"                     : "onFocusChange",
     "[cpp]": {
-        "editor.formatOnSave": false,
-        "editor.formatOnPaste": false,
+        "editor.formatOnSave"    : false,
+        "editor.formatOnPaste"   : false,
         "editor.defaultFormatter": "xaver.clang-format"
     },
     "[python]": {
         "editor.formatOnSave": false,
         "editor.tabSize": 4,
         "formatting.provider": "yapf",
-        "editor.defaultFormatter": "eeyore.yapf",
+        "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnType": false,
         "diffEditor.ignoreTrimWhitespace": true
     },
-    "[js]": {
-        "editor.defaultFormatter": "xaver.clang-format"
-    },
-    "[cmake]": {
-        "editor.defaultFormatter": "cheshirekow.cmake-format"
-    },
-
+    "[js]": {"editor.defaultFormatter": "xaver.clang-format"},
+    "[cmake]": {"editor.defaultFormatter": "cheshirekow.cmake-format"},
     "redhat.telemetry.enabled": false,
     // Automatically pick up schema files from the workspace roots if possible
-    "xml.fileAssociations": [
-        {
-            "pattern": "**/*.xml",
-            "systemId": "schema.xsd"
-        }
-    ],
+    "xml.fileAssociations": [ {"pattern": "**/*.xml", "systemId": "schema.xsd"} ],
     "githubPullRequests.terminalLinksHandler": "github",
     "xml.server.vmargs": "-Xmx128M",
     "workbench.tree.indent": 4,
@@ -115,19 +97,20 @@
     "files.insertFinalNewline": true,
     "todo-tree.filtering.ignoreGitSubmodules": false,
     "todo-tree.general.tags": [
-        "BUG",
-        "HACK",
-        "FIXME",
-        "TODO",
-        "XXX",
-        "[ ]",
-        "[x]",
-        "QUESTION",
-        "NOTE",
-        "IMPLEMENT",
-        "TEMP"
+        "BUG",             "HACK",            "FIXME",           "TODO",
+        "XXX",             "[ ]",             "[x]",             "QUESTION",
+        "NOTE",            "IMPLEMENT",       "TEMP",            "SECTION-DIVIDER"
     ],
-    "todo-tree.regex.regex": "(//|#|<!--|;|/\\*|^|^\\s*(-|\\d+.))\\s*($TAGS)",
+    "todo-tree.regex.regex": "(//|#|<!--|;|/\\*|^|^\\s*(-|\\d+.))\\s*($TAGS|---)",
+    // "todo-tree.regex.customExpressions": {"SECTION-DIVIDER": "(#\\s---.*---)"},
+    // "todo-tree.customHighlight": {
+    //     "SECTION-DIVIDER": {
+    //         "background" : "#2d3748",  // Change to your preferred banner color
+    //         "foreground" : "#e2e8f0",  // Change to your preferred text color
+    //         "isWholeLine": true,       // 👈 Forces the highlight from left to right edge
+    //         "gutterIcon" : true        // Optional: puts an icon in the left gutter
+    //     }
+    // },
     "githubPullRequests.pullBranch": "never",
     "editor.renderWhitespace": "all",
     "C_Cpp.default.compilerPath": "/bin/clang++",
@@ -136,100 +119,80 @@
     "terminal.integrated.scrollback": 50000,
     "git.openRepositoryInParentFolders": "never",
     "vue.codeActions.savingTimeLimit": 10000,
-    "files.associations": {
-        "*.test": "Gherkin",
-        "*.jinja": "jinja",
-        "*.json": "jsonc"
-    },
+    "files.associations": {"*.test": "Gherkin", "*.jinja": "jinja", "*.json": "jsonc"},
     "cSpell.enabled": false,
     "editor.unicodeHighlight.invisibleCharacters": false,
     "markdown.preview.scrollEditorWithPreview": false,
-    "[javascript]": {
-        "editor.defaultFormatter": "xaver.clang-format"
-    },
+    "[javascript]": {"editor.defaultFormatter": "xaver.clang-format"},
     "terminal.integrated.inheritEnv": false,
     "workbench.editor.languageDetection": false,
     "workbench.editor.historyBasedLanguageDetection": false,
-    "workbench.editor.tabSizing": "fixed",
     "workbench.editor.tabSizingFixedMaxWidth": 120,
     "workbench.editor.tabSizingFixedMinWidth": 120,
     "svelte.enable-ts-plugin": true,
-    "[typescript]": {
-        "editor.defaultFormatter": "xaver.clang-format"
-    },
+    "[typescript]": {"editor.defaultFormatter": "xaver.clang-format"},
     "git.confirmSync": false,
     "workbench.startupEditor": "none",
     "files.exclude": {
-        "**/__pycache__": true,
-        "**/.cache": true,
-        "**/.mypy_cache": true,
-        "**/.pidf": true,
-        "**/.pids": true,
-        "**/.pytest_cache": true,
-        "**/.ruff_cache": true,
-        "**/.venv": true,
-        "**/.vscode": true,
-        "**/.xmake": true,
-        "**/CMakeLists.txt.user": true,
-        "**/.trunk/*actions/": true,
-        "**/.trunk/*logs/": true,
+        "**/__pycache__"           : true,
+        "**/.cache"                : true,
+        "**/.mypy_cache"           : true,
+        "**/.pidf"                 : true,
+        "**/.pids"                 : true,
+        "**/.pytest_cache"         : true,
+        "**/.ruff_cache"           : true,
+        "**/.venv"                 : true,
+        "**/.vscode"               : true,
+        "**/.xmake"                : true,
+        "**/CMakeLists.txt.user"   : true,
+        "**/.trunk/*actions/"      : true,
+        "**/.trunk/*logs/"         : true,
         "**/.trunk/*notifications/": true,
-        "**/.trunk/*out/": true,
-        "**/.trunk/*plugins/": true
+        "**/.trunk/*out/"          : true,
+        "**/.trunk/*plugins/"      : true
     },
     "codemap.test": [
         {
-            "pattern": "^(\\s*)Scenario (.*)",
-            "clear": "^(\\s*)Scenario ",
-            "prefix": "",
-            "icon": "level2",
+            "pattern"    : "^(\\s*)Scenario (.*)",
+            "clear"      : "^(\\s*)Scenario ",
+            "prefix"     : "",
+            "icon"       : "level2",
             "levelIndent": 0
-        }, 
+        },
         {
-            "pattern": "^(\\s*)Environment\\s?(.*)",
-            "clear": "^(\\s*)Environment",
-            "prefix": "",
-            "icon": "level1",
+            "pattern"    : "^(\\s*)Environment\\s?(.*)",
+            "clear"      : "^(\\s*)Environment",
+            "prefix"     : "",
+            "icon"       : "level1",
             "levelIndent": 0
         }
     ],
     "workbench.editorAssociations": {
-        "*.png": "imagePreview.previewEditor"
+        "*.png": "imagePreview.previewEditor",
+        "*.csv": "default"
     },
     "trunk.trunkGrayOutNonBlockingIssues": false,
     "files.watcherExclude": {
-        "**/.trunk/*actions/": true,
-        "**/.trunk/*logs/": true,
+        "**/.trunk/*actions/"      : true,
+        "**/.trunk/*logs/"         : true,
         "**/.trunk/*notifications/": true,
-        "**/.trunk/*out/": true,
-        "**/.trunk/*plugins/": true
+        "**/.trunk/*out/"          : true,
+        "**/.trunk/*plugins/"      : true
     },
     "editor.minimap.enabled": false,
     "trunk.showPreexistingIssues": false,
-    "[yaml]": {
-        "editor.defaultFormatter": "redhat.vscode-yaml"
-    },
+    "[yaml]": {"editor.defaultFormatter": "redhat.vscode-yaml"},
     "vale.valeCLI.path": "/home/maxim_artemov/software/vale",
     "cmake.showOptionsMovedNotification": false,
     "git.detectSubmodules": false,
     "git.autoRepositoryDetection": "openEditors",
     "nim.provider": "none",
-    "outline-map.hiddenItem": [
-        "field",
-        "number",
-        "string",
-        "null",
-        "object"
-    ],
+    "outline-map.hiddenItem": ["field", "number", "string", "null", "object"],
     "workbench.editor.enablePreviewFromQuickOpen": true,
     "workbench.editor.enablePreviewFromCodeNavigation": true,
-    "python.testing.pytestArgs": [
-        "--color=yes",
-        "--tb=short",
-        "--log-cli-level=DEBUG"
-    ],
+    "python.testing.pytestArgs": ["--color=yes", "--tb=short", "--log-cli-level=DEBUG"],
     "explorer.excludeGitIgnore": true,
-    "diffEditor.ignoreTrimWhitespace": false,
+    "diffEditor.ignoreTrimWhitespace": true,
     "window.menuBarVisibility": "toggle",
     "cmake.pinnedCommands": [
         "workbench.action.tasks.configureTaskRunner",
@@ -237,89 +200,65 @@
     ],
     "svg.preview.mode": "svg",
     "openInExternalApp.openMapper": [
-        {
-            "extensionName": "png",
-            "apps": [
-                {
-                    "title": "sxiv",
-                    "openCommand": "sxiv"
-                }
-            ]
-        }
+        { "extensionName": "png", "apps": [ {"title": "sxiv", "openCommand": "sxiv"} ] }
     ],
     "[dockercompose]": {
-        "editor.insertSpaces": true,
-        "editor.tabSize": 2,
-        "editor.autoIndent": "advanced",
+        "editor.insertSpaces"    : true,
+        "editor.tabSize"         : 2,
+        "editor.autoIndent"      : "advanced",
         "editor.defaultFormatter": "redhat.vscode-yaml"
     },
-    "[github-actions-workflow]": {
-        "editor.defaultFormatter": "redhat.vscode-yaml"
-    },
+    "[github-actions-workflow]": {"editor.defaultFormatter": "redhat.vscode-yaml"},
     "C_Cpp.files.exclude": {
-        "**/thirdparty/**": true,
-        "thirdparty": true,
-        "**/toolchain/**": true,
-        "**/build*": true,
-        "**/.vscode": true,
-        "**/.vs": true,
-        "src/wrappers/js/node_modules/**": true,
+        "**/thirdparty/**"               : true,
+        "thirdparty"                     : true,
+        "**/toolchain/**"                : true,
+        "**/build*"                      : true,
+        "**/.vscode"                     : true,
+        "**/.vs"                         : true,
+        "src/wrappers/js/node_modules/**": true
     },
     "[typst]": {
         "editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?",
-        "editor.formatOnSave": true,
+        "editor.formatOnSave"  : true
     },
-    "[typst-code]": {
-        "editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"
-    },
+    "[typst-code]": {"editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"},
     "emeraldwalk.runonsave": {
-      "commands": [
-        {
-          "match": "\\.typ$",
-          "cmd": "typstyle --inplace ${file}"
-        }
-      ]
+        "commands": [ {"match": "\\.typ$", "cmd": "typstyle --inplace ${file}"} ]
     },
     "window.zoomLevel": 2,
-    "editor.stickyScroll.enabled": false,
     "xml.server.preferBinary": true,
     "workbench.tree.enableStickyScroll": false,
-    "errorLens.enabledDiagnosticLevels": [
-        "error",
-        "info",
-        "warning"
-    ],
+    "errorLens.enabledDiagnosticLevels": ["error", "info", "warning"],
     "protobuf.externalLinter.bufPath": "none",
     "protobuf.externalLinter.protolintPath": "none",
-    "[json]": {
-        "editor.defaultFormatter": "j-brooke.fracturedjsonvsc"
-    },
-    "[jsonc]": {
-        "editor.defaultFormatter": "j-brooke.fracturedjsonvsc"
-    },
-    "[c]": {
-        "editor.defaultFormatter": "xaver.clang-format"
-    },
+    "[json]": {"editor.defaultFormatter": "j-brooke.fracturedjsonvsc"},
+    "[jsonc]": {"editor.defaultFormatter": "j-brooke.fracturedjsonvsc"},
+    "[c]": {"editor.defaultFormatter": "xaver.clang-format"},
     "workbench.secondarySideBar.defaultVisibility": "hidden",
     "python.analysis.typeCheckingMode": "standard",
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportIncompatibleMethodOverride": "none",
+        // 90% of the Qt accessor methods return `Something | None` for the GUI
+        // elements, so half of the editor is red when I'm editing the PyQt/PySide
+        // code.
+        "reportOptionalMemberAccess"      : "none",
+        "reportOptionalSubscript"         : "none",
+        "reportOptionalCall"              : "none",
+        "reportOptionalIterable"          : "none",
+        "reportOptionalOperand"           : "none"
+    },
     "diffEditor.renderSideBySideInlineBreakpoint": 1400,
     "mesonbuild.downloadLanguageServer": true,
     "kilo-code.debug": false,
     "kilo-code.allowedCommands": [
-        "git log",
-        "git diff",
-        "git show",
-        "true",
-        "head",
-        "grep"
+        "git log",  "git diff", "git show", "true",     "head",     "grep"
     ],
     "kilo-code.deniedCommands": [],
     "chat.disableAIFeatures": true,
     "python.analysis.supportDocstringTemplate": false,
     "python.analysis.supportRestructuredText": false,
-    "python.analysis.aiCodeActions": {
-    "generateDocstring": false
-    },
+    "python.analysis.aiCodeActions": {"generateDocstring": false},
     "workbench.editor.pinnedTabsOnSeparateRow": true,
     "python.analysis.enableParallelIndexing": true,
     "python.defaultInterpreterPath": "",
@@ -330,19 +269,89 @@
     ],
     "http.systemCertificatesNode": true,
     "fracturedjsonvsc.MaxInlineComplexity": 4,
-    "fracturedjsonvsc.MaxCompactArrayComplexity": 3,
-    "fracturedjsonvsc.MaxTableRowComplexity": 3,
     "kilo-code.new.showTaskTimeline": false,
-    "path-intellisense.mappings": {
-        "/": "${workspaceFolder}", 
-    },
+    "path-intellisense.mappings": {"/": "${workspaceFolder}"},
     "terminal.integrated.cursorStyle": "line",
-    "clangd.arguments": [
-        "-p",
-        "/home/haxscramper/defaultdirs/workspace/haxorg/build/haxorg_debug_qt/compile_commands.json"
-    ],
     "clangd.detectExtensionConflicts": false,
     "editor.accessibilitySupport": "off",
     "kilo-code.new.autocomplete.enableAutoTrigger": false,
-
+    "terminal.integrated.stickyScroll.enabled": false,
+    "fracturedjsonvsc.MaxTotalLineLength": 90,
+    "protobuf.autoDetection.prompted": true,
+    "todo-tree.filtering.excludeGlobs": ["**/node_modules/*/**", "**/thirdparty/*"],
+    "fracturedjsonvsc.AllowTrailingCommas": true,
+    "editor.codeLens": false,
+    "apc.font.family": "Iosevka",
+    "editor.codeLensFontFamily": "Iosevka",
+    "editor.inlayHints.fontFamily": "Iosevka",
+    "workbench.bottomPane.experimental.fontFamily": "Iosevka",
+    "workbench.experimental.fontFamily": "Iosevka",
+    "workbench.sideBar.experimental.fontFamily": "Iosevka",
+    "workbench.statusBar.experimental.fontFamily": "Iosevka",
+    "workbench.tabs.experimental.fontFamily": "Iosevka",
+    "workbench.activityBar.experimental.fontFamily": "Iosevka",
+    "scm.inputFontFamily": "Iosevka",
+    "editor.inlineSuggest.fontFamily": "Iosevka",
+    "chat.editor.fontFamily": "Iosevka",
+    "debug.console.fontFamily": "Iosevka",
+    "terminal.integrated.fontFamily": "Iosevka",
+    "gitlens.currentLine.fontFamily": "Iosevka",
+    "chat.fontFamily": "Iosevka",
+    "notebook.output.fontFamily": "Iosevka",
+    "csv.fontFamily": "Iosevka",
+    "gitlens.blame.fontFamily": "Iosevka",
+    "vscode_custom_css.imports": ["file:///home/haxscramper/tmp/vscode-style.css"],
+    "editor.inlayHints.enabled": "off",
+    "terminal.integrated.shellIntegration.decorationsEnabled": "never",
+    "terminal.integrated.shellIntegration.enabled": false,
+    "terminal.integrated.persistentSessionScrollback": 10000,
+    "search.exclude": {"**/.venv": true},
+    "workbench.editor.enablePreview": false,
+    "csv-edit.readOption_hasHeader": "true",
+    "graphviz-interactive-preview.openAutomatically": false,
+    "[proto]": {
+        "editor.defaultFormatter": "bufbuild.vscode-buf",
+        "editor.formatOnSave"    : false
+    },
+    "ruff.codeAction.disableRuleComment": {"enable": false},
+    "gitlens.views.scm.grouped.views": {
+        "commits"         : false,
+        "branches"        : false,
+        "remotes"         : false,
+        "stashes"         : false,
+        "tags"            : false,
+        "worktrees"       : false,
+        "contributors"    : false,
+        "fileHistory"     : false,
+        "repositories"    : false,
+        "searchAndCompare": false,
+        "launchpad"       : false
+    },
+    "workbench.secondarySideBar.showLabels": false,
+    "todo-tree.highlights.customHighlight": {
+        "SECTION-DIVIDER": {
+            "background" : "#2d3748",
+            "foreground" : "#e2e8f0",
+            "isWholeLine": true,
+            "gutterIcon" : true
+        }
+    },
+    "taskexplorer.enabledTasks": {
+        "bash"      : false,
+        "batch"     : false,
+        "eslint"    : false,
+        "npm"       : false,
+        "powershell": false,
+        "python"    : false,
+        "tsc"       : false
+    },
+    "editor.stickyScroll.enabled"    : false,
+    "editor.allowVariableFonts"      : false,
+    "csv-edit.fontFamilyInTable"     : "sameAsCodeEditor",
+    "window.commandCenter"           : false,
+    "window.titleBarStyle"           : "native",
+    "workbench.layoutControl.enabled": false,
+    "gitlens.graph.details.location": "auto",
+    "JAVA_HOME": "/usr/",
+    "workbench.browser.pageZoom": "100%"
 }
