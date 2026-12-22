@@ -6,14 +6,19 @@
 
 (defun hax/select-tag (action)
   (interactive)
-  (let* ((org-last-tags-completion-table
-          (append (and (or org-complete-tags-always-offer-all-agenda-tags
-                           (eq major-mode 'org-agenda-mode))
-                       (org-global-tags-completion-table
-                        (org-agenda-files)))
-                  (unless (boundp 'org-current-tag-alist)
-                    org-tag-persistent-alist)
-                  org-tag-alist))
+  (require 'vc)
+  (let* ((root
+          (or (vc-root-dir)
+              (user-error "No repository found for directory %s"
+                          default-directory)))
+         (file (expand-file-name ".haxscramper-tags" root))
+         (org-tag-alist
+          (when (file-exists-p file)
+            (mapcar
+             (lambda (line)
+               (cons (s-chop-prefix "#" line) ??))
+             (split-string (f-read-text file 'utf-8) "[\r\n]+" t))))
+         (org-last-tags-completion-table org-tag-alist)
          (selected
           (completing-read
            (counsel-org-tag-prompt)
@@ -26,19 +31,22 @@
     (when action
       (hax/log "Running tag action %s" action)
       (funcall action selected))
-    (unless (--any (s-equals? (car it) selected) org-tag-alist)
-      (let* ((is-private (--any (s-prefix? it selected) hax/private-tags-prefix-list))
-             (file (if is-private hax/private-tags-file hax/tags-file)))
-        (setq org-tag-alist (push (cons selected ??) org-tag-alist))
-        (f-write-text
-         (s-join "\n" (sort (mapcar (lambda (it) (concat "#" (car it))) org-tag-alist) 's-less?))
-         'utf-8
-         file)
-        (hax/log
-         "New %s tag %s"
-         (if is-private "private" "public")
-         (propertize selected 'face `(:foreground ,(doom-color 'red))))))
+    (unless (assoc selected org-tag-alist)
+      (push (cons selected ??) org-tag-alist)
+      (f-write-text
+       (s-join
+        "\n"
+        (sort
+         (mapcar (lambda (it) (concat "#" (car it))) org-tag-alist)
+         #'s-less?))
+       'utf-8
+       file)
+      (hax/log
+       "New tag %s in %s"
+       (propertize selected 'face `(:foreground ,(doom-color 'red)))
+       file))
     selected))
+
 
 (when t
   (setq
