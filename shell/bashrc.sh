@@ -10,8 +10,6 @@ PS1='[\W]\$ '
 envsubst=$(which envsubst)
 cat=$(which cat)
 
-PATH=""
-
 while read line; do
   PATH="$PATH:$line"
 done < <($cat "$HOME/.config/haxconf/config/path_dirs.txt" | $envsubst)

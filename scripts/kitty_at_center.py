@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 
+import argparse
 import os
 import re
 import subprocess
-import sys
 import uuid
 
 MONITOR_PATTERN = re.compile(r"(\d+)/\d+x(\d+)/\d+\+(-?\d+)\+(-?\d+)")
@@ -38,10 +38,18 @@ def get_current_monitor(pointer_x, pointer_y):
     raise RuntimeError("The mouse pointer is not on an active monitor")
 
 
-def main():
+def main() -> None:
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--center", choices=("True", "False"), default="True")
+    options, kitty_arguments = parser.parse_known_args()
+
+    if options.center == "False":
+        os.execvp("kitty", ["kitty", *kitty_arguments])
+
     pointer_x, pointer_y = get_pointer_position()
-    monitor_x, monitor_y, monitor_width, monitor_height = (get_current_monitor(
-        pointer_x, pointer_y))
+    monitor_x, monitor_y, monitor_width, monitor_height = get_current_monitor(
+        pointer_x, pointer_y
+    )
 
     width = monitor_width * 60 // 100
     height = monitor_height * 80 // 100
@@ -50,7 +58,7 @@ def main():
 
     window_class = f"centered-kitty-{os.getpid()}-{uuid.uuid4().hex}"
 
-    subprocess.Popen(["kitty", "--class", window_class, *sys.argv[1:]], )
+    subprocess.Popen(["kitty", "--class", window_class, *kitty_arguments])
 
     window_id = subprocess.check_output(
         [

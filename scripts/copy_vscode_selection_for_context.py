@@ -56,3 +56,4 @@ print(markdown)
 subprocess.run(["copyq", "add", "-"], input=markdown, text=True, check=True)
 subprocess.run(["copyq", "copy", "-"], input=markdown, text=True, check=True)
 subprocess.run(["notify-send", "Selection OK"], text=True, check=True)
+
