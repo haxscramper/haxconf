@@ -174,7 +174,7 @@ Ignore clocks belonging to child headings."
 
        (:header "Staging todo"
         :files (,(expand-file-name hax/staging.org))
-        :query (and (level 1) (todo "TODO")) (not (tags-local "agenda##no_collect")))
+        :query (and (level 1) (todo "TODO" "WIP")) (not (tags-local "agenda##no_collect")))
 
        (:header "Notes & High priority project todos"
         :files (,(expand-file-name hax/notes.org)

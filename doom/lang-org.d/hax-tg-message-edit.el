@@ -82,6 +82,33 @@
     (dolist (pair replacement-pairs)
       (setq str (s-replace-regexp (car pair) (cdr pair) str)))
 
+    (setq str
+          (replace-regexp-in-string
+           (rx (optional (any "[<"))
+               word-boundary
+               (or (seq (= 4 digit) "-" (= 2 digit) "-" (= 2 digit))
+                   (seq (= 2 digit) "/" (= 2 digit) "/" (= 4 digit)))
+               " " (= 2 digit) ":" (= 2 digit)
+               word-boundary
+               (optional (any "]>")))
+           (lambda (timestamp)
+             (let ((normalized
+                    (replace-regexp-in-string
+                     (rx (group (= 2 digit)) "/"
+                         (group (= 2 digit)) "/"
+                         (group (= 4 digit)))
+                     "\\3-\\2-\\1"
+                     timestamp t nil)))
+               (if (or (string-prefix-p "[" normalized)
+                       (string-prefix-p "<" normalized)
+                       (string-suffix-p "]" normalized)
+                       (string-suffix-p ">" normalized))
+                   normalized
+                 (concat "[" normalized "]"))))
+           str t t))
+
+
+
     (setq
      str
      (s-replace-all

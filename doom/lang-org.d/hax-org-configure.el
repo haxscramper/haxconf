@@ -282,7 +282,7 @@
            ;; next restart time.
            "PAUSED(p@/!)"
            "BLOCKED(b@/@)"   ;; External event is preventing further work
-           "TIMEOUT(T)"      ;; Cannot be done due to time limits
+           "TIMEOUT(o)"      ;; Cannot be done due to time limits
            "FAILED(f@/@)"    ;; Tried to finish the task but failed
            "CANCELED(C@/@)"
            "RESTRUCTURED(R@/@)" ;; Sub-tasks were refiled elsewhere, now
@@ -305,7 +305,7 @@
           ("TIMEOUT" . ,(doom-color 'red))))
   (setq hax/tags-file (f-full "~/.config/tags"))
   (setq hax/private-tags-file (f-full "~/.hax-private-tags"))
-  (setq hax/private-tags-prefix-list '("work##vizio" "work##epam"))
+  (setq hax/private-tags-prefix-list '("work" "personal"))
   (when (f-exists? (f-join hax/cache.d "org-clock-stack"))
     (setq hax/org-clock-stack
           (read-from-file (f-join hax/cache.d "org-clock-stack"))))

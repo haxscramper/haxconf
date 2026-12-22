@@ -181,18 +181,29 @@ Remove the priority when moving beyond either end of the list."
   (hax/org-set-priority 'remove))
 
 (eval
- `(defhydra hax/hydra-org-priority (:color blue :columns 4)
+ `(defhydra hax/hydra-org-priority (:color blue :columns 1)
     "Priority"
     ,@(mapcar
-       (lambda (priority)
-         (list
-          (downcase (char-to-string priority))
-          `(hax/org-set-priority ,priority)
-          (propertize
-           (format "[#%c]" priority)
-           'face (or (cdr (assq priority org-priority-faces))
-                     'org-priority))))
-       hax/org-priority-list)
+       (lambda (entry)
+         (let ((priority (car entry))
+               (description (cdr entry)))
+           (list
+            (downcase (char-to-string priority))
+            `(hax/org-set-priority ,priority)
+            (propertize
+             (format "[#%c] %s" priority description)
+             'face (or (cdr (assq priority org-priority-faces))
+                       'org-priority)))))
+       '(;; do immediately or a top-priority scheduled event
+         (?X . "Ultra mandatory")
+         (?S . "High importance")
+         (?A . "Important, time permitting")
+         (?B . "Next few days")
+         ;; Fixing common issues, running backups, this kind of thing. 
+         (?C . "Routine upkeep")
+         (?D . "Low-priority investigate/fix")
+         (?E . "Deferrable annoyances")
+         (?F . "Uncertain future")))
     ("r" (hax/org-remove-priority-at-point) "Remove")
     ("q" nil "Cancel")))
 

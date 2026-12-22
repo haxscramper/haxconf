@@ -68,6 +68,21 @@ Display each heading with its file name and full outline path."
                    (set-buffer (marker-buffer target-marker))
                    (goto-char target-marker)))
             `(file ,selection)))
+         (completion-extra-properties
+          (plist-put
+           (copy-sequence completion-extra-properties)
+           :display-sort-function
+           ;; Prioritize files by using the metadata from the candidates
+           (lambda (matches)
+             (cl-stable-sort
+              (copy-sequence matches)
+              (lambda (left right)
+                (and
+                 ;; Return true if the
+                 ;; left is `(display-text . "/path/to/file.org")'
+                 ;; right is `(display-text . marker)' -- a heading
+                 (stringp (cdr (assoc left candidates)))
+                 (markerp (cdr (assoc right candidates)))))))))
          (org-capture-templates
           `(("a" "TODO at target" entry
              ,target
