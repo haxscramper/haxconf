@@ -272,6 +272,11 @@
         "command": "workbench.action.tasks.runTask",
         "args": "Copy selection as Markdown"
     },
+{
+        "key": "ctrl+shift+alt+scrolllock",
+        "command": "workbench.action.tasks.runTask",
+        "args": "Copy selection as Summary"
+    },
     {
         "key": "alt+r t",
         "command": "-taskexplorer.runLastTask",

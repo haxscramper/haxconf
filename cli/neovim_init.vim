@@ -26,6 +26,8 @@ set whichwrap+=<,>,h,l,[,]
 
 nnoremap ; l
 nnoremap l h
+xnoremap ; l
+xnoremap l h
 
 set tabstop=4 shiftwidth=4 expandtab
 

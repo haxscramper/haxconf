@@ -69,3 +69,5 @@ $ local_branch: git branch -a | sd "\*" ""
 # reword the commit
 git -c core.hooksPath=/dev/null rebase -i "<target_commit>^"
 
+# Add files except ones excluded by the `.fdignore`
+fd --hidden --type f --type l --exclude .git --exec-batch git add -- 

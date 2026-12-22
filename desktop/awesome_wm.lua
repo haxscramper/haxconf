@@ -468,7 +468,8 @@ globalkeys =
         "Return",
         function()
             awful.spawn({
-                terminal,
+                "kitty_at_center.py",
+                "--center=True",
                 "--single-instance",
                 "--listen-on",
                 "unix:@kitty-control",

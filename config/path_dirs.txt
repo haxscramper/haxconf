@@ -35,3 +35,6 @@ $HOME/.asdf/bin
 $HOME/software/vcpkg
 $HOME/.opencode/bin
 $HOME/.bun/bin
+/opt/rocm/bin
+$HOME/.local/share/pnpm/bin
+$HOME/.local/share/pnpm

@@ -41,19 +41,10 @@
     "nim.lintOnSave": false,
     "githubPullRequests.queries": [
         {"label": "Local Pull Request Branches", "query": "default"},
-        {
-            "label": "Waiting For My Review",
-            "query": "repo:${owner}/${repository} is:open review-requested:${user}"
-        },
-        {
-            "label": "Assigned To Me",
-            "query": "repo:${owner}/${repository} is:open assignee:${user}"
-        },
+        {"label": "Waiting For My Review", "query": "repo:${owner}/${repository} is:open review-requested:${user}"},
+        {"label": "Assigned To Me", "query": "repo:${owner}/${repository} is:open assignee:${user}"},
         {"label": "All PRs", "query": "repo:${owner}/${repository} sort:updated-desc"},
-        {
-            "label": "Created By Me",
-            "query": "repo:${owner}/${repository} is:open author:${user}"
-        },
+        {"label": "Created By Me", "query": "repo:${owner}/${repository} is:open author:${user}"},
         {"label": "All Open", "query": "default"}
     ],
     // Stop the buzz
@@ -77,7 +68,7 @@
         "formatting.provider": "yapf",
         "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnType": false,
-        "diffEditor.ignoreTrimWhitespace": true
+        "diffEditor.ignoreTrimWhitespace": false
     },
     "[js]": {"editor.defaultFormatter": "xaver.clang-format"},
     "[cmake]": {"editor.defaultFormatter": "cheshirekow.cmake-format"},
@@ -87,19 +78,17 @@
     "githubPullRequests.terminalLinksHandler": "github",
     "xml.server.vmargs": "-Xmx128M",
     "workbench.tree.indent": 4,
-    "editor.tabSize": 2,
     "githubPullRequests.terminalLinksHandler": "github",
     "xml.server.vmargs": "-Xmx128M",
     "workbench.tree.indent": 4,
-    "editor.tabSize": 2,
     "githubPullRequests.commentExpandState": "collapseAll",
     "cmake.ignoreCMakeListsMissing": true,
     "files.insertFinalNewline": true,
     "todo-tree.filtering.ignoreGitSubmodules": false,
     "todo-tree.general.tags": [
-        "BUG",             "HACK",            "FIXME",           "TODO",
-        "XXX",             "[ ]",             "[x]",             "QUESTION",
-        "NOTE",            "IMPLEMENT",       "TEMP",            "SECTION-DIVIDER"
+        "BUG",             "HACK",            "FIXME",           "TODO",            "XXX",
+        "[ ]",             "[x]",             "QUESTION",        "NOTE",            "IMPLEMENT",
+        "TEMP",            "SECTION-DIVIDER"
     ],
     "todo-tree.regex.regex": "(//|#|<!--|;|/\\*|^|^\\s*(-|\\d+.))\\s*($TAGS|---)",
     // "todo-tree.regex.customExpressions": {"SECTION-DIVIDER": "(#\\s---.*---)"},
@@ -169,7 +158,10 @@
     ],
     "workbench.editorAssociations": {
         "*.png": "imagePreview.previewEditor",
-        "*.csv": "default"
+        "*.csv": "default",
+        "*.parquet": "duckdb.dataFileViewer",
+        "*.tsv": "duckdb.dataFileViewer",
+        "*.xlsx": "duckdb.dataFileViewer"
     },
     "trunk.trunkGrayOutNonBlockingIssues": false,
     "files.watcherExclude": {
@@ -194,10 +186,7 @@
     "explorer.excludeGitIgnore": true,
     "diffEditor.ignoreTrimWhitespace": true,
     "window.menuBarVisibility": "toggle",
-    "cmake.pinnedCommands": [
-        "workbench.action.tasks.configureTaskRunner",
-        "workbench.action.tasks.runTask"
-    ],
+    "cmake.pinnedCommands": ["workbench.action.tasks.configureTaskRunner", "workbench.action.tasks.runTask"],
     "svg.preview.mode": "svg",
     "openInExternalApp.openMapper": [
         { "extensionName": "png", "apps": [ {"title": "sxiv", "openCommand": "sxiv"} ] }
@@ -218,14 +207,9 @@
         "**/.vs"                         : true,
         "src/wrappers/js/node_modules/**": true
     },
-    "[typst]": {
-        "editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?",
-        "editor.formatOnSave"  : true
-    },
-    "[typst-code]": {"editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"},
-    "emeraldwalk.runonsave": {
-        "commands": [ {"match": "\\.typ$", "cmd": "typstyle --inplace ${file}"} ]
-    },
+    "[typst]"     : {"editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?", "editor.formatOnSave": true},
+    "[typst-code]": {"editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"                             },
+    "emeraldwalk.runonsave": { "commands": [ {"match": "\\.typ$", "cmd": "typstyle --inplace ${file}"} ] },
     "window.zoomLevel": 2,
     "xml.server.preferBinary": true,
     "workbench.tree.enableStickyScroll": false,
@@ -248,19 +232,15 @@
         "reportOptionalIterable"          : "none",
         "reportOptionalOperand"           : "none"
     },
-    "diffEditor.renderSideBySideInlineBreakpoint": 1400,
     "mesonbuild.downloadLanguageServer": true,
     "kilo-code.debug": false,
-    "kilo-code.allowedCommands": [
-        "git log",  "git diff", "git show", "true",     "head",     "grep"
-    ],
+    "kilo-code.allowedCommands": ["git log", "git diff", "git show", "true", "head", "grep"],
     "kilo-code.deniedCommands": [],
     "chat.disableAIFeatures": true,
     "python.analysis.supportDocstringTemplate": false,
     "python.analysis.supportRestructuredText": false,
     "python.analysis.aiCodeActions": {"generateDocstring": false},
     "workbench.editor.pinnedTabsOnSeparateRow": true,
-    "python.analysis.enableParallelIndexing": true,
     "python.defaultInterpreterPath": "",
     "python.terminal.activateEnvironment": false,
     "terminal.integrated.commandsToSkipShell": [
@@ -276,7 +256,6 @@
     "editor.accessibilitySupport": "off",
     "kilo-code.new.autocomplete.enableAutoTrigger": false,
     "terminal.integrated.stickyScroll.enabled": false,
-    "fracturedjsonvsc.MaxTotalLineLength": 90,
     "protobuf.autoDetection.prompted": true,
     "todo-tree.filtering.excludeGlobs": ["**/node_modules/*/**", "**/thirdparty/*"],
     "fracturedjsonvsc.AllowTrailingCommas": true,
@@ -309,10 +288,7 @@
     "workbench.editor.enablePreview": false,
     "csv-edit.readOption_hasHeader": "true",
     "graphviz-interactive-preview.openAutomatically": false,
-    "[proto]": {
-        "editor.defaultFormatter": "bufbuild.vscode-buf",
-        "editor.formatOnSave"    : false
-    },
+    "[proto]": {"editor.defaultFormatter": "bufbuild.vscode-buf", "editor.formatOnSave": false},
     "ruff.codeAction.disableRuleComment": {"enable": false},
     "gitlens.views.scm.grouped.views": {
         "commits"         : false,
@@ -329,12 +305,7 @@
     },
     "workbench.secondarySideBar.showLabels": false,
     "todo-tree.highlights.customHighlight": {
-        "SECTION-DIVIDER": {
-            "background" : "#2d3748",
-            "foreground" : "#e2e8f0",
-            "isWholeLine": true,
-            "gutterIcon" : true
-        }
+        "SECTION-DIVIDER": {"background": "#2d3748", "foreground": "#e2e8f0", "isWholeLine": true, "gutterIcon": true}
     },
     "taskexplorer.enabledTasks": {
         "bash"      : false,
@@ -345,13 +316,25 @@
         "python"    : false,
         "tsc"       : false
     },
-    "editor.stickyScroll.enabled"    : false,
-    "editor.allowVariableFonts"      : false,
-    "csv-edit.fontFamilyInTable"     : "sameAsCodeEditor",
-    "window.commandCenter"           : false,
-    "window.titleBarStyle"           : "native",
+    "editor.stickyScroll.enabled": false,
+    "editor.allowVariableFonts": false,
+    "csv-edit.fontFamilyInTable": "sameAsCodeEditor",
+    "window.commandCenter": false,
+    "window.titleBarStyle": "native",
     "workbench.layoutControl.enabled": false,
     "gitlens.graph.details.location": "auto",
     "JAVA_HOME": "/usr/",
-    "workbench.browser.pageZoom": "100%"
+    "workbench.browser.pageZoom": "100%",
+    "workbench.editor.useModal": "off",
+    "editor.rulers": [90],
+    "errorLens.excludePatterns": ["**/*.{json,jsonc}"],
+    "python.languageServer": "Pylance",
+    "python.analysis.userFileIndexingLimit": -1,
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.indexing": true,
+    "python.analysis.packageIndexDepths": [
+        {"name": "beartype",    "depth": 2, "includeAllSymbols": true},
+        {"name": "hstd_py_lib", "depth": 2, "includeAllSymbols": true},
+        {"name": "PyQt6",       "depth": 2, "includeAllSymbols": true}
+    ]
 }
